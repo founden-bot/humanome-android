@@ -138,11 +138,21 @@ class Atlas(
 
     /** Every name of a part in one line, as a search reads it. */
     @Transient
-    private var folded: List<String> = parts.map(::names)
+    private var folded: List<String> = wholes().let { of -> parts.mapIndexed { i, p -> names(p) + of[i].orEmpty() } }
 
     /** The telling words of each structure's English name, which a quiz's wrong answers are chosen by: it is equally hard in every language. */
     @Transient
     val telling: List<Set<String>> = structures.map { QuizBuilder.words(it.n) }
+
+    /**
+     * The whole a part belongs to, by its number: the heart is drawn as its chambers and valves, and a search for "heart"
+     * has to find them. Only for wholes of three parts and more.
+     */
+    private fun wholes(): Map<Int, String> {
+        val of = HashMap<Int, String>()
+        for (s in structures) if (s.pin == null && s.allParts.size > 2) for (i in s.allParts) of[i] = of[i].orEmpty() + " | " + fold(listOfNotNull(s.n, s.e).joinToString(" | "))
+        return of
+    }
 
     private fun names(p: Part) = fold((listOf(p.l) + p.n.orEmpty() + listOfNotNull(p.c, p.w, p.latin)).joinToString(" | "))
 
@@ -193,7 +203,8 @@ class Atlas(
             x.g = x.g?.map(::put)
         }
         // A search finds a part by its name in the app's language, in English and in Latin.
-        folded = folded.zip(parts) { english, p -> names(p) + " | " + english }
+        val of = wholes()
+        folded = folded.mapIndexed { i, english -> names(parts[i]) + of[i].orEmpty() + " | " + english }
         return this
     }
 
