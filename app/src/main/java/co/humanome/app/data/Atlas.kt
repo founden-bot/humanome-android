@@ -159,6 +159,8 @@ class Atlas(
             p.l = put(p.l)
             p.t = put(p.t)
             fit(p.c) { p.c = it }
+            // Where a language has one word for both, the everyday name says nothing more.
+            if (p.c.equals(unsided(p.l), true)) p.c = null
             fit(p.w) { p.w = it }
             fit(p.pl) { p.pl = it }
             fit(p.cl) { p.cl = it }
@@ -167,6 +169,7 @@ class Atlas(
         for (x in structures) {
             x.n = put(x.n)
             fit(x.e) { x.e = it }
+            if (x.e.equals(x.n, true)) x.e = null
             fit(x.f) { x.f = it }
             words.clues[x.id]?.let { clue -> x.clue = clue.mapIndexed { i, t -> if (i % 2 == 0) ClueRun(t) else ClueRun("", t) }.filter { it.t.isNotEmpty() || it.a != null } }
             for (r in x.pin?.rivals.orEmpty()) r.name = put(r.name)
