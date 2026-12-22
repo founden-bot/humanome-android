@@ -44,5 +44,7 @@ import json;a=json.load(open('app/src/main/assets/atlas.json'));print(json.load(
   sh /tmp/send.sh part
 done
 adb shell cmd locale set-app-locales co.humanome.app --user 0 --locales ""
+# What comes after starts as new again: a round answered here would hide the first quiz.
+adb shell pm clear co.humanome.app > /dev/null
 adb logcat -d | grep -E -A12 "FATAL EXCEPTION|Fatal signal|ANR in co.humanome" | head -40 > "$OUT/languages-crash.txt"
 [ -s "$OUT/languages-crash.txt" ] && { echo "languages FAILED: it crashed"; head -6 "$OUT/languages-crash.txt"; } || echo "languages walked without a crash"

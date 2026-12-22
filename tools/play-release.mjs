@@ -3,7 +3,7 @@
  * node android/tools/play-release.mjs [<signed.aab> <version> [--send | --draft]]
  *
  * Without arguments: what Google Play holds on every track. With a signed bundle: puts it in the production track with
- * the "What's New" texts of ios/store/<version>.json and the store texts of android/store/listing, all in one edit that
+ * the "What's New" texts of android/store/<version>.json (else ios/store/<version>.json) and the store texts of android/store/listing, all in one edit that
  * Google checks. --send commits it, and then it goes to Google's review by itself; Google takes that only once the app
  * has been published. Until then --draft leaves it as the draft release that somebody rolls out in the Play Console.
  */
@@ -32,13 +32,15 @@ try {
     const sha = createHash("sha256").update(bytes).digest("hex");
     if (b.sha256 !== sha) throw new Error(`Google read another file: ${b.sha256}, not ${sha}`);
     console.log("bundle", b.versionCode, sha);
-    const news = JSON.parse(readFileSync(join(here, `../../ios/store/${version}.json`), "utf8"));
+    // The words of Android's own release where it has some, else the iPhone's.
+    const mine = join(here, `../store/${version}.json`);
+    const news = JSON.parse(readFileSync(existsSync(mine) ? mine : join(here, `../../ios/store/${version}.json`), "utf8"));
     const root = join(here, "../store/listing");
     const releaseNotes = [];
     for (const language of readdirSync(root).filter((l) => existsSync(join(root, l, "title.txt")))) {
       const text = (n) => readFileSync(join(root, language, `${n}.txt`), "utf8").trim();
       await google("PATCH", `${at}/listings/${language}`, { language, title: text("title"), shortDescription: text("short_description"), fullDescription: text("full_description") });
-      const own = { "es-419": "es-MX", "it-IT": "it" }[language] ?? language;
+      const own = news[language] ? language : { "es-419": "es-MX", "it-IT": "it" }[language] ?? language;
       if (!news[own] || news[own].length > 500) throw new Error(`no usable news for ${language}`);
       releaseNotes.push({ language, text: news[own] });
     }
