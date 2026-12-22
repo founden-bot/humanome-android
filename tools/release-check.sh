@@ -35,6 +35,9 @@ tap "Femur (left)" && sleep 3 && shot femur
 adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
 adb shell am start -n co.humanome.app/.MainActivity > /dev/null; sleep 3; shot reopened
 tap tab-Practice && tap start-first && sleep 3 && tap option-0 && shot quiz
+# Turned in the middle of a round, and back: the round goes on where it was.
+turn() { adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation "$1"; sleep 4; }
+turn 1; shot quiz-turned; turn 0; shot quiz-upright
 tap close-quiz; sleep 1
 tap tab-You && tap see-pro && sleep 3 && shot pro
 # Dark, on its side, and back from the home screen: the body has to be there each time.
@@ -42,8 +45,7 @@ tap back; tap tab-Body; sleep 1
 adb shell cmd uimode night yes > /dev/null; sleep 4; shot dark; tap tab-Practice && shot dark-practice; tap tab-Body
 adb shell input keyevent HOME; sleep 2; adb shell am start -n co.humanome.app/.MainActivity > /dev/null; sleep 3; shot back-again
 adb shell cmd uimode night no > /dev/null; sleep 2
-adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 5; shot turned
-adb shell settings put system user_rotation 0; sleep 4; shot upright
+turn 1; shot turned; turn 0; shot upright
 adb shell input keyevent HOME; sleep 2; adb shell am start -n co.humanome.app/.MainActivity > /dev/null; sleep 3; shot upright-back
 # Every window is thrown away as it is left, as when memory runs short.
 adb shell settings put global always_finish_activities 1

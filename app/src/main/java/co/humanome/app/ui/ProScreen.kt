@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -99,7 +100,7 @@ fun ProScreen(app: AppModel) {
 private fun Plans(app: AppModel) {
     val pro = app.pro
     val screen = LocalActivity.current
-    var chosen by remember { mutableStateOf(Pro.Plan.Yearly) }
+    var chosen by rememberSaveable { mutableStateOf(Pro.Plan.Yearly) }
     val year = pro.offers[Pro.Plan.Yearly]
     val month = pro.offers[Pro.Plan.Monthly]
     if (year == null || month == null) {

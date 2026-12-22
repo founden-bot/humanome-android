@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -118,7 +119,7 @@ private fun MessageView(app: AppModel, message: Message) = when (message) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AnswerView(app: AppModel, a: Tutor.Answer) {
-    var reporting by remember { mutableStateOf(false) }
+    var reporting by rememberSaveable { mutableStateOf(false) }
     val atlas = app.atlas
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SelectionContainer { Text(a.text, Modifier.testTag("answer"), style = type.bodyMedium.copy(lineHeight = type.bodyMedium.fontSize * 1.55f)) }
@@ -157,10 +158,10 @@ private val reasons = listOf("wrong" to "It is wrong", "harmful" to "It could ha
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun ReportDialog(app: AppModel, a: Tutor.Answer, close: () -> Unit) {
-    var reason by remember { mutableStateOf("wrong") }
-    var words by remember { mutableStateOf("") }
+    var reason by rememberSaveable { mutableStateOf("wrong") }
+    var words by rememberSaveable { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
-    var done by remember { mutableStateOf(false) }
+    var done by rememberSaveable { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Dialog(close) {
