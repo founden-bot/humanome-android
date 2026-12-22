@@ -62,7 +62,7 @@ class QuizTest {
 
     @Test
     fun searchFindsTheMuscleBeforeItsFascia() {
-        for ((query, start) in listOf("femur" to "Femur", "vagus" to "Vagus", "biceps brachii" to "Biceps brachii", "aorta" to "A")) {
+        for ((query, start) in listOf("femur" to "Femur", "vagus" to "Vagus", "biceps brachii" to "Long head of biceps brachii", "aorta" to "A")) {
             val first = atlas.search(query).firstOrNull()?.let { atlas.parts[it].l }.orEmpty()
             assertTrue("$query gives $first", first.startsWith(start) && !first.contains("fascia", ignoreCase = true))
         }

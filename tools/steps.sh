@@ -23,15 +23,26 @@ for f in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
 P
 }
 
+at() { echo "$(date -u +%T) $*"; }
+
+# Starts the virtual device once a session. Says what it does, and gives up after four minutes instead of waiting for ever.
 boot() {
   adb get-state > /dev/null 2>&1 && return 0
-  yes | sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis;x86_64" > /tmp/sdk.log 2>&1
-  avdmanager list device -c | grep -E "^pixel_(9|8|tablet)" | tr '\n' ' '
-  echo no | avdmanager create avd -f -n test -k "system-images;android-36;google_apis;x86_64" -d "$1"
+  at "getting the system image"
+  yes 2>/dev/null | timeout 300 sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis;x86_64" > /tmp/sdk.log 2>&1; at "sdkmanager: exit $?"; tail -c 300 /tmp/sdk.log
+  local device=$1; avdmanager list device -c > /tmp/devices.txt 2>&1
+  grep -qx "$device" /tmp/devices.txt || { at "no device $device among: $(grep -E 'pixel|medium' /tmp/devices.txt | tr '\n' ' ')"; device=$(grep -E "$2" /tmp/devices.txt | tail -1); }
+  echo no | avdmanager create avd -f -n test -k "system-images;android-36;google_apis;x86_64" -d "$device" 2>&1 | tail -2
   printf 'hw.keyboard=yes\nhw.ramSize=4096\nhw.gpu.enabled=yes\n' >> ~/.android/avd/test.avd/config.ini
-  nohup emulator -avd test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none > /tmp/emulator.log 2>&1 &
-  adb wait-for-device
-  for i in $(seq 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+  nohup emulator -avd test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none > /tmp/emulator.log 2>&1 < /dev/null &
+  local pid=$!
+  at "emulator started as $device"
+  for i in $(seq 120); do
+    [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { at "booted"; break; }
+    kill -0 $pid 2>/dev/null || { at "the emulator ended"; tail -20 /tmp/emulator.log; return 1; }
+    [ $i = 120 ] && { at "not booted in time"; tail -20 /tmp/emulator.log; return 1; }
+    sleep 2
+  done
   adb shell settings put system screen_off_timeout 1800000
   adb shell settings put secure show_ime_with_hard_keyboard 0
   adb shell settings put global heads_up_notifications_enabled 0
@@ -40,10 +51,12 @@ boot() {
 }
 
 walk() {
-  boot "$1" &
+  boot "$1" "$2" &
   gradle -q :app:assembleDebug :app:assembleDebugAndroidTest > "$OUT/debug.log" 2>&1; built=$?
+  at "app and walk built: exit $built"; sh /tmp/send.sh part
+  [ $built = 0 ] || { errors "$OUT/debug.log" > "$OUT/errors.txt"; tail -60 "$OUT/debug.log" >> "$OUT/errors.txt"; wait; return 1; }
   wait
-  [ $built = 0 ] || { errors "$OUT/debug.log" > "$OUT/errors.txt"; tail -60 "$OUT/debug.log" >> "$OUT/errors.txt"; return 1; }
+  adb get-state > /dev/null 2>&1 || return 1
   adb uninstall co.humanome.app > /dev/null 2>&1
   adb install -r -g app/build/outputs/apk/debug/app-debug.apk && adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
   adb shell settings put global sysui_demo_allowed 1
@@ -61,6 +74,6 @@ walk() {
 
 case "$LANE" in
   build) build ;;
-  phone) walk pixel_8 ;;
-  tablet) walk pixel_tablet ;;
+  phone) walk pixel_8 '^pixel_[0-9]+$' ;;
+  tablet) walk pixel_tablet 'ablet' ;;
 esac
