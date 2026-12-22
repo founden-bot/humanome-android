@@ -1,5 +1,8 @@
 package co.humanome.app.ui
 
+import kotlinx.coroutines.delay
+import co.humanome.app.quiz.Rating
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -178,6 +181,12 @@ private fun ScoreScreen(app: AppModel, round: QuizRound) = Page {
     val total = round.questions.size
     val share = if (total == 0) 0.0 else round.rightCount.toDouble() / total
     val set = round.launch.set
+    val activity = LocalActivity.current
+    LaunchedEffect(round) {
+        // After the score has been read, so the store's sheet does not cover it.
+        delay(2500)
+        if (activity != null) Rating.ask(activity, app.log.saved.best.values.sumOf { it.rounds }, share)
+    }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier.widthIn(max = 560.dp).verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(20.dp),

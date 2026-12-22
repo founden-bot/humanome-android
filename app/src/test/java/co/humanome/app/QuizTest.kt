@@ -4,6 +4,7 @@ import co.humanome.app.data.Atlas
 import co.humanome.app.quiz.QuizBuilder
 import co.humanome.app.quiz.QuizLaunch
 import co.humanome.app.quiz.QuizLevel
+import co.humanome.app.quiz.Rating
 import co.humanome.app.quiz.StudyLog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -67,6 +68,17 @@ class QuizTest {
             assertTrue("$query gives $first", first.startsWith(start) && !first.contains("fascia", ignoreCase = true))
         }
         assertTrue(atlas.search("zzzz").isEmpty())
+    }
+
+    @Test
+    fun aRatingIsAskedOnlyAfterDoingWellAndSeldom() {
+        val day = 86_400_000L
+        val now = 1_800_000_000_000L
+        assertTrue(Rating.isTime(3, 0.8, 0, now))
+        assertTrue(!Rating.isTime(2, 1.0, 0, now))
+        assertTrue(!Rating.isTime(9, 0.7, 0, now))
+        assertTrue(!Rating.isTime(9, 1.0, now - 119 * day, now))
+        assertTrue(Rating.isTime(9, 1.0, now - 121 * day, now))
     }
 
     @Test
