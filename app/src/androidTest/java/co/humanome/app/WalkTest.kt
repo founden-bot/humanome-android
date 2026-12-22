@@ -16,6 +16,8 @@ import org.junit.FixMethodOrder
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
+import co.humanome.app.data.Words
+import co.humanome.app.data.tr
 import java.io.File
 
 /** The app as a person uses it, from the first screen to the last, with a picture of each. */
@@ -206,5 +208,42 @@ class WalkTest {
         open("layers" to "skeleton,nervous", upper)
         shot("store-nerves")
         phone.executeShellCommand("cmd uimode night no")
+    }
+
+    /** The store's seven pictures in the language the app is in (tools/store-lane.sh goes through them). */
+    @Test
+    fun i_pictures() {
+        h_store()
+        open()
+        fun said(english: String) = Words.current?.words?.get(english) ?: english
+        tap("search")
+        find(By.res("search-field")).text = said("Femur (left)").substringBefore(" (")
+        find(By.text(said("Femur (left)"))).click()
+        find(By.res("part-title"))
+        Thread.sleep(2500)
+        shot("femur")
+        open()
+        tap("tab-Library")
+        // In small letters, so the words typed are never taken for the condition itself.
+        find(By.res("search-field")).text = said("Stroke").lowercase()
+        Thread.sleep(700)
+        find(By.text(said("Stroke"))).click()
+        tap("see-condition")
+        Thread.sleep(3000)
+        shot("condition-body")
+        open()
+        tap("tab-Practice")
+        find(By.res("start-first").clickable(true), 8).click()
+        find(By.res("option-0"), 25)
+        Thread.sleep(2500)
+        shot("quiz")
+        open()
+        find(By.res("ask")).text = tr("How does blood flow through the heart?")
+        Thread.sleep(400)
+        tap("send-question")
+        tap("agree")
+        assertTrue("no answer", phone.wait(Until.hasObject(By.res("answer")), 60_000))
+        Thread.sleep(3500)
+        shot("answer")
     }
 }

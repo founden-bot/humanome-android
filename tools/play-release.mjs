@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * node android/tools/play-release.mjs [<signed.aab> <version> [--send]]
+ * node android/tools/play-release.mjs [<signed.aab> <version> [--send | --draft]]
  *
  * Without arguments: what Google Play holds on every track. With a signed bundle: puts it in the production track with
  * the "What's New" texts of ios/store/<version>.json and the store texts of android/store/listing, all in one edit that
- * Google checks. Only --send commits it, and then it goes to Google's review by itself. Google takes a full release here
- * only once the app has been published; before that every change belongs in the Play Console, whose own edit wins.
+ * Google checks. --send commits it, and then it goes to Google's review by itself; Google takes that only once the app
+ * has been published. Until then --draft leaves it as the draft release that somebody rolls out in the Play Console.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -15,6 +15,8 @@ import { NAME, google } from "./play.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const [file, version] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const draft = process.argv.includes("--draft");
+const keep = draft || process.argv.includes("--send");
 const edit = await google("POST", "/edits", {});
 const at = `/edits/${edit.id}`;
 const show = async () => {
@@ -40,11 +42,11 @@ try {
       if (!news[own] || news[own].length > 500) throw new Error(`no usable news for ${language}`);
       releaseNotes.push({ language, text: news[own] });
     }
-    await google("PUT", `${at}/tracks/production`, { track: "production", releases: [{ name: version, status: "completed", versionCodes: [String(b.versionCode)], releaseNotes }] });
+    await google("PUT", `${at}/tracks/production`, { track: "production", releases: [{ name: version, status: draft ? "draft" : "completed", versionCodes: [String(b.versionCode)], releaseNotes }] });
     await google("POST", `${at}:validate`);
     console.log("Google has no complaint about it");
-    if (process.argv.includes("--send")) { await google("POST", `${at}:commit`); console.log("sent for review"); }
+    if (keep) { await google("POST", `${at}:commit`); console.log(draft ? "kept as the draft release" : "sent for review"); }
   }
 } finally {
-  if (!process.argv.includes("--send")) await google("DELETE", at).catch(() => {});
+  if (!keep) await google("DELETE", at).catch(() => {});
 }
