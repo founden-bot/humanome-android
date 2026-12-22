@@ -61,6 +61,7 @@ walk() {
   adb get-state > /dev/null 2>&1 || return 1
   # The release build first on the phone and last on the tablet, so what the shrinker breaks shows early.
   [ "$LANE" = phone ] && { bash tools/release-check.sh "$OUT"; sh /tmp/send.sh part; }
+  [ -f tools/release-only ] && { [ "$LANE" = phone ] || bash tools/release-check.sh "$OUT"; return; }
   adb uninstall co.humanome.app > /dev/null 2>&1
   adb install -r -g app/build/outputs/apk/debug/app-debug.apk && adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
   adb shell settings put global sysui_demo_allowed 1

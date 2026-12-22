@@ -33,7 +33,8 @@ tap search && adb shell input text femur && sleep 2 && shot search
 tap "Femur (left)" && sleep 3 && shot femur
 # Left with Back and opened again: the app lives on, its window is a new one.
 adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
-adb shell am start -n co.humanome.app/.MainActivity > /dev/null; sleep 3; shot reopened
+adb shell am start -n co.humanome.app/.MainActivity > /dev/null
+for s in 1 2 3 4; do sleep $s; shot "reopened-$s"; echo "reopened $s: $(adb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r')"; done
 tap tab-Practice && tap start-first && sleep 3 && tap option-0 && shot quiz
 # Turned in the middle of a round, and back: the round goes on where it was.
 turn() { adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation "$1"; sleep 4; }
