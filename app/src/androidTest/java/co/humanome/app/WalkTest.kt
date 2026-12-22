@@ -87,6 +87,13 @@ class WalkTest {
         phone.pressBack()
         Thread.sleep(2500)
         shot("muscles")
+        tap("layers")
+        tap("layer-Muscles")
+        tap("layer-Skin")
+        tap("layer-Cardiovascular")
+        phone.pressBack()
+        Thread.sleep(2500)
+        shot("skin")
     }
 
     @Test

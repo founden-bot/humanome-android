@@ -230,7 +230,7 @@ void main() {
   vec3 base = linear(vLook.rgb);
   float a = uRough * uRough;
   float k = (uRough + 1.0) * (uRough + 1.0) / 8.0;
-  vec3 sum = base * around(n) * 1.45;
+  vec3 sum = base * around(n) * 2.3;
   vec3 r = reflect(-v, n);
   float rim = 0.04 + 0.96 * pow(1.0 - nv, 5.0) * (1.0 - uRough);
   sum += rim * mix(studio(r), around(r), uRough) * 0.3;
@@ -275,7 +275,7 @@ void main() {
   vec3 n = normalize(vNormal);
   float facing = abs(dot(normalize(uEye - vAt), n));
   float a = 0.14 + 0.42 * pow(1.0 - facing, 2.2);
-  vec3 light = vec3(around(n) * 1.05);
+  vec3 light = vec3(around(n) * 2.0);
   for (int i = 0; i < 5; i++) light += GLOW[i] * max(dot(n, LAMP[i]), 0.0);
   color = vec4(shown(linear(vLook.rgb) * light) * a, a);
 }
