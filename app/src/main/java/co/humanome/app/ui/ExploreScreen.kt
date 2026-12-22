@@ -260,8 +260,8 @@ fun PartCard(app: AppModel, index: Int, full: Boolean) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.weight(1f, fill = false).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Chip(if (explore.focused) tr("Whole body") else tr("Focus"), if (explore.focused) R.drawable.ic_body else R.drawable.ic_focus) { explore.toggleFocus() }
-                Chip(tr("Hide"), R.drawable.ic_eye_off) { explore.hidePart() }
                 app.atlas.quizzes(index, 1).firstOrNull()?.let { quiz -> Chip(tr("Quiz"), R.drawable.ic_practice) { app.practise(quiz, QuizLevel.Name) } }
+                Chip(null, R.drawable.ic_eye_off, label = tr("Hide")) { explore.hidePart() }
             }
             if (!full) Chip(null, if (more) R.drawable.ic_down else R.drawable.ic_up, label = if (more) tr("Less") else tr("More")) { more = !more }
         }

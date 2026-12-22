@@ -131,6 +131,8 @@ class QuizTest {
             }
             // Found by its name in English and in Latin as well as in the app's own language.
             for (query in listOf("femur", "vagus", said.structures.first { it.id == "heart" }.n)) assertTrue("$language $query", said.search(query).isNotEmpty())
+            if (language == "fr") assertTrue("coeur", said.search("coeur").isNotEmpty())
+            if (language == "de") assertTrue("fuss", said.search("fussknochen").isNotEmpty())
         }
     }
 

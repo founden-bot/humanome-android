@@ -244,7 +244,8 @@ class Atlas(
         /** A name without the side it carries in brackets, "(left)" or "(links)". */
         fun unsided(name: String): String = name.replace(side, "")
 
-        fun fold(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFD).replace(marks, "").lowercase()
+        /** As people type it: without accents, and "coeur" for "cœur". */
+        fun fold(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFD).replace(marks, "").lowercase().replace("œ", "oe").replace("æ", "ae").replace("ß", "ss")
 
         fun parse(text: String): Atlas = json.decodeFromString(serializer(), text)
 
