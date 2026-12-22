@@ -225,7 +225,8 @@ $LIGHT
 void main() {
   vec3 n = normalize(vNormal);
   vec3 v = normalize(uEye - vAt);
-  if (dot(n, v) < 0.0) n = normalize(n - 2.0 * dot(n, v) * v);
+  // Some parts are stored with their surface turned inward: the side that is seen is the one that is lit.
+  if (dot(n, v) < 0.0) n = -n;
   float nv = max(dot(n, v), 0.02);
   vec3 base = linear(vLook.rgb);
   float a = uRough * uRough;
@@ -273,7 +274,9 @@ out vec4 color;
 $LIGHT
 void main() {
   vec3 n = normalize(vNormal);
-  float facing = abs(dot(normalize(uEye - vAt), n));
+  float facing = dot(normalize(uEye - vAt), n);
+  if (facing < 0.0) n = -n;
+  facing = abs(facing);
   float a = 0.14 + 0.42 * pow(1.0 - facing, 2.2);
   vec3 light = vec3(around(n) * 2.0);
   for (int i = 0; i < 5; i++) light += GLOW[i] * max(dot(n, LAMP[i]), 0.0);
