@@ -2,6 +2,8 @@
 # What each lane does with a commit. $1 is the folder whose files are sent back.
 OUT=$1
 SDK=${ANDROID_HOME:-/usr/local/lib/android/sdk}
+# One folder for the virtual device, named to both tools: avdmanager and the emulator otherwise look in different ones.
+export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
 export PATH="$SDK/platform-tools:$SDK/emulator:$SDK/cmdline-tools/latest/bin:$PATH"
 
 errors() { grep -E "^e: |error:|FAILED|What went wrong|^\* |> .*(not|fail)|Exception" "$1" | head -80; }
@@ -29,11 +31,11 @@ at() { echo "$(date -u +%T) $*"; }
 boot() {
   adb get-state > /dev/null 2>&1 && return 0
   at "getting the system image"
-  yes 2>/dev/null | timeout 300 sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis;x86_64" > /tmp/sdk.log 2>&1; at "sdkmanager: exit $?"; tail -c 300 /tmp/sdk.log
+  yes 2>/dev/null | timeout 300 sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis;x86_64" > /tmp/sdk.log 2>&1; at "sdkmanager: exit $?"; tr "\r" "\n" < /tmp/sdk.log | tail -2
   local device=$1; avdmanager list device -c > /tmp/devices.txt 2>&1
   grep -qx "$device" /tmp/devices.txt || { at "no device $device among: $(grep -E 'pixel|medium' /tmp/devices.txt | tr '\n' ' ')"; device=$(grep -E "$2" /tmp/devices.txt | tail -1); }
   echo no | avdmanager create avd -f -n test -k "system-images;android-36;google_apis;x86_64" -d "$device" 2>&1 | tail -2
-  printf 'hw.keyboard=yes\nhw.ramSize=4096\nhw.gpu.enabled=yes\n' >> ~/.android/avd/test.avd/config.ini
+  printf 'hw.keyboard=yes\nhw.ramSize=4096\nhw.gpu.enabled=yes\n' >> "$ANDROID_AVD_HOME/test.avd/config.ini"
   nohup emulator -avd test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none > /tmp/emulator.log 2>&1 < /dev/null &
   local pid=$!
   at "emulator started as $device"
