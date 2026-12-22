@@ -279,7 +279,10 @@ private fun LayersSheet(app: AppModel, close: () -> Unit) {
         Text(label, Modifier.weight(1f).padding(start = if (color != null) 14.dp else 0.dp), style = type.bodyLarge)
         Switch(on, change, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = ink.fill, uncheckedTrackColor = ink.line, uncheckedBorderColor = ink.line, uncheckedThumbColor = ink.quiet))
     }
-    ModalBottomSheet(close, containerColor = ink.page) {
+    // Clear of the status bar: a sheet that reaches it changes its height to make room, in the middle of the drag that took
+    // it there, and Material 3 1.5.0 then takes every later press for the start of a drag (AnchoredDraggableState keeps
+    // its dragTarget), so no switch answers.
+    ModalBottomSheet(close, Modifier.statusBarsPadding(), containerColor = ink.page) {
         Column(Modifier.semantics { testTagsAsResourceId = true }.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
             Group(null) {
                 app.atlas.systems.forEachIndexed { n, s ->
