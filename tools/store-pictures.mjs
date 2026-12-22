@@ -1,14 +1,15 @@
 /**
  * The Google Play pictures: the app's own screens (taken by WalkTest on Android's own emulators) under one line each, in
  * 9:16 for phones and 16:9 for tablets, which Play takes and can feature; and the 512 px store icon.
- * Usage: node store-pictures.mjs <folder of screens> <phone|tablet|icon> <out folder>
+ * Usage: node store-pictures.mjs <folder of screens> <phone|tablet|icon> <out folder> [<language>]
  */
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { APP } from "../../ios/tools/site-modules.mjs";
+import { captions, fitting } from "../../ios/store/captions.mjs";
 const sharp = createRequire(join(APP, "package.json"))("sharp");
-const [dir, kind, out] = process.argv.slice(2);
+const [dir, kind, out, language = "en"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 if (kind === "icon") {
   // Square and opaque: Google Play rounds the corners itself.
@@ -19,24 +20,19 @@ if (kind === "icon") {
   process.exit(0);
 }
 const atlas = JSON.parse(readFileSync(new URL("../../ios/Generated/Data/atlas.json", import.meta.url)));
-const n = (x) => x.toLocaleString("en-US");
 const wide = kind === "tablet";
 const [W, H] = wide ? [2560, 1440] : [1080, 1920];
-// What each picture shows, said once above it. Counts come from the app's own data.
-const SHOTS = [
-  ["store-body", "The human body in 3D", `${n(atlas.parts.length)} named parts to turn, zoom and take apart`],
-  ["answer", "Ask, and see the answer", "The organs it talks about light up"],
-  ["store-muscles", "Every system, layer by layer", "Muscles, bones, vessels, nerves and organs"],
-  ["quiz", "Practice on the body", `${atlas.sets.length} quizzes for the lab practical`],
-  ["store-nerves", "Down to single nerves", "Every part has a name you can look up", true],
-  ["femur", "Know what you're looking at", "What it is, what it does, what it belongs to"],
-  ["condition-body", "See a condition on the body", "The organs it affects light up"],
-];
+// What each picture shows, said once above it, in its language. Counts come from the app's own data.
+const said = captions(language, atlas);
+const SHOTS = [["store-body"], ["answer"], ["store-muscles"], ["quiz"], ["store-nerves", true], ["femur"], ["condition-body"]]
+  .map(([name, dark], i) => [name, ...said[i], dark]);
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const FONT = "-apple-system, Helvetica Neue, Helvetica";
 const top = wide ? 250 : 290;
 const w = Math.round(W * (wide ? 0.72 : 0.84));
 const r = wide ? 36 : 64, b = wide ? 9 : 8;
+const big = await fitting(sharp, SHOTS.map((x) => x[1]), FONT, 600, wide ? 88 : 72, W * 0.9);
+const small = await fitting(sharp, SHOTS.map((x) => x[2]), FONT, 400, wide ? 44 : 38, W * 0.9);
 let k = 0;
 for (const [name, title, line, dark] of SHOTS) {
   const file = join(dir, `${name}.png`);
@@ -47,8 +43,8 @@ for (const [name, title, line, dark] of SHOTS) {
   const screen = await sharp(shot.data).extract({ left: 0, top: 0, width: w, height: h }).composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
   const x = Math.round((W - w) / 2);
   const base = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${dark ? "#05070B" : "#FFFFFF"}"/>
-    <text x="${W / 2}" y="${top * 0.5}" font-family="${FONT}" font-weight="600" font-size="${wide ? 88 : 72}" letter-spacing="-1.5" fill="${dark ? "#FFFFFF" : "#14181F"}" text-anchor="middle">${esc(title)}</text>
-    <text x="${W / 2}" y="${top * 0.76}" font-family="${FONT}" font-size="${wide ? 44 : 38}" fill="${dark ? "#A3ACBC" : "#566072"}" text-anchor="middle">${esc(line)}</text>
+    <text x="${W / 2}" y="${top * 0.5}" font-family="${FONT}" font-weight="600" font-size="${big}" letter-spacing="-1.5" fill="${dark ? "#FFFFFF" : "#14181F"}" text-anchor="middle">${esc(title)}</text>
+    <text x="${W / 2}" y="${top * 0.76}" font-family="${FONT}" font-size="${small}" fill="${dark ? "#A3ACBC" : "#566072"}" text-anchor="middle">${esc(line)}</text>
     <path d="M${x - b} ${H}V${top + r}A${r + b} ${r + b} 0 0 1 ${x + r} ${top - b}H${x + w - r}A${r + b} ${r + b} 0 0 1 ${x + w + b} ${top + r}V${H}Z" fill="${dark ? "#2A3040" : "#D5DAE3"}"/></svg>`;
   k += 1;
   await sharp(Buffer.from(base)).composite([{ input: screen, left: x, top }]).flatten({ background: "#FFFFFF" }).removeAlpha().png().toFile(join(out, `${k}-${name}.png`));

@@ -232,12 +232,6 @@ class WalkTest {
         Thread.sleep(3000)
         shot("condition-body")
         open()
-        tap("tab-Practice")
-        find(By.res("start-first").clickable(true), 8).click()
-        find(By.res("option-0"), 25)
-        Thread.sleep(2500)
-        shot("quiz")
-        open()
         find(By.res("ask")).text = tr("How does blood flow through the heart?")
         Thread.sleep(400)
         tap("send-question")
@@ -245,5 +239,12 @@ class WalkTest {
         assertTrue("no answer", phone.wait(Until.hasObject(By.res("answer")), 60_000))
         Thread.sleep(3500)
         shot("answer")
+        // Last: a round goes on where it was when the app is opened again.
+        open()
+        tap("tab-Practice")
+        find(By.res("start-first").clickable(true), 8).click()
+        find(By.res("option-0"), 25)
+        Thread.sleep(2500)
+        shot("quiz")
     }
 }
