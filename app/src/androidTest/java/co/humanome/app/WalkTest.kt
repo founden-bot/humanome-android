@@ -174,7 +174,14 @@ class WalkTest {
         Thread.sleep(3500)
         shot("answer")
         assertTrue("no answer", answered)
+        // It stands under the answer and its follow-ups, which a phone shows by scrolling.
+        for (go in 1..6) if (!phone.hasObject(By.text("Report"))) {
+            val panel = find(By.scrollable(true)).visibleBounds
+            phone.swipe(panel.centerX(), panel.bottom - 40, panel.centerX(), panel.top + 40, 20)
+            Thread.sleep(500)
+        }
         find(By.text("Report")).click()
+        find(By.res("send-report"))
         shot("report")
     }
 }
