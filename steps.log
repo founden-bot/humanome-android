@@ -1,0 +1,5 @@
+unit tests: exit 0
+release: exit 0
+-rw-r--r-- 1 runner runner 28156579 Dec 22 22:56 /tmp/out/app-release.aab
+co.humanome.app.QuizTest tests 9 failures 0 errors 0
+exit 0 in 164 s

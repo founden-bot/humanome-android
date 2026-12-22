@@ -1,0 +1,601 @@
+{
+    "$schema" : "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+    "version" : "2.1.0",
+    "runs" : [
+        {
+            "tool": {
+                "driver": {
+                    "name": "Android Lint",
+                    "fullName": "Android Lint (in gradle)",
+                    "version": "9.5.3",
+                    "semanticVersion": "9.5.3",
+                    "organization": "Google",
+                    "informationUri": "https://developer.android.com/studio/write/lint",
+                    "fullDescription": {
+                        "text": "Static analysis originally for Android source code but now performing general analysis"
+                    },
+                    "language": "en-US",
+                    "rules": [
+                        {
+                            "id": "ModifierParameter",
+                            "shortDescription": {
+                                "text": "Guidelines for Modifier parameters in a Composable function"
+                            },
+                            "fullDescription": {
+                                "text": "The first (or only) Modifier parameter in a Composable function should follow the following rules:\n- Be named modifier\n- Have a type of Modifier\n- Either have no default value, or have a default value of Modifier\n- If optional, be the first optional parameter in the parameter list",
+                                "markdown": "The first (or only) Modifier parameter in a Composable function should follow the following rules:\n- Be named `modifier`\n- Have a type of `Modifier`\n- Either have no default value, or have a default value of `Modifier`\n- If optional, be the first optional parameter in the parameter list"
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "ObsoleteSdkInt",
+                            "shortDescription": {
+                                "text": "Obsolete SDK_INT Version Check"
+                            },
+                            "fullDescription": {
+                                "text": "This check flags version checks that are not necessary, because the minSdkVersion (or surrounding known API level) is already at least as high as the version checked for.\n\nSimilarly, it also looks for resources in -vNN folders, such as values-v14 where the version qualifier is less than or equal to the minSdkVersion, where the contents should be merged into the best folder.",
+                                "markdown": "This check flags version checks that are not necessary, because the `minSdkVersion` (or surrounding known API level) is already at least as high as the version checked for.\n\nSimilarly, it also looks for resources in `-vNN` folders, such as `values-v14` where the version qualifier is less than or equal to the `minSdkVersion`, where the contents should be merged into the best folder."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Performance"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "OldTargetApi",
+                            "shortDescription": {
+                                "text": "Target SDK attribute is not targeting latest version"
+                            },
+                            "fullDescription": {
+                                "text": "When your application or sdk runs on a version of Android that is more recent than your targetSdk specifies that it has been tested with, various compatibility modes kick in. This ensures that your application continues to work, but it may look out of place. For example, if the targetSdk is less than 14, your app may get an option button in the UI.\n\nTo fix this issue, set the targetSdk to the highest available value. Then test your app to make sure everything works correctly. You may want to consult the compatibility notes to see what changes apply to each version you are adding support for: https://developer.android.com/reference/android/os/Build.VERSION_CODES.html as well as follow this guide:\nhttps://developer.android.com/distribute/best-practices/develop/target-sdk.html",
+                                "markdown": "When your application or sdk runs on a version of Android that is more recent than your `targetSdk` specifies that it has been tested with, various compatibility modes kick in. This ensures that your application continues to work, but it may look out of place. For example, if the `targetSdk` is less than 14, your app may get an option button in the UI.\n\nTo fix this issue, set the `targetSdk` to the highest available value. Then test your app to make sure everything works correctly. You may want to consult the compatibility notes to see what changes apply to each version you are adding support for: https://developer.android.com/reference/android/os/Build.VERSION_CODES.html as well as follow this guide:\nhttps://developer.android.com/distribute/best-practices/develop/target-sdk.html"
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "UnusedAttribute",
+                            "shortDescription": {
+                                "text": "Attribute unused on older versions"
+                            },
+                            "fullDescription": {
+                                "text": "This check finds attributes set in XML files that were introduced in a version newer than the oldest version targeted by your application (with the minSdkVersion attribute).\n\nThis is not an error; the application will simply ignore the attribute. However, if the attribute is important to the appearance or functionality of your application, you should consider finding an alternative way to achieve the same result with only available attributes, and then you can optionally create a copy of the layout in a layout-vNN folder which will be used on API NN or higher where you can take advantage of the newer attribute.\n\nNote: This check does not only apply to attributes. For example, some tags can be unused too, such as the new <tag> element in layouts introduced in API 21.",
+                                "markdown": "This check finds attributes set in XML files that were introduced in a version newer than the oldest version targeted by your application (with the `minSdkVersion` attribute).\n\nThis is not an error; the application will simply ignore the attribute. However, if the attribute is important to the appearance or functionality of your application, you should consider finding an alternative way to achieve the same result with only available attributes, and then you can optionally create a copy of the layout in a layout-vNN folder which will be used on API NN or higher where you can take advantage of the newer attribute.\n\nNote: This check does not only apply to attributes. For example, some tags can be unused too, such as the new `<tag>` element in layouts introduced in API 21."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Correctness"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "UseKtx",
+                            "shortDescription": {
+                                "text": "Use KTX extension function"
+                            },
+                            "fullDescription": {
+                                "text": "The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Productivity"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "ViewConstructor",
+                            "shortDescription": {
+                                "text": "Missing View constructors for XML inflation"
+                            },
+                            "fullDescription": {
+                                "text": "Some layout tools (such as the Android layout editor) need to find a constructor with one of the following signatures:\n* View(Context context)\n* View(Context context, AttributeSet attrs)\n* View(Context context, AttributeSet attrs, int defStyle)\n\nIf your custom view needs to perform initialization which does not apply when used in a layout editor, you can surround the given code with a check to see if View#isInEditMode() is false, since that method will return false at runtime but true within a user interface editor.",
+                                "markdown": "Some layout tools (such as the Android layout editor) need to find a constructor with one of the following signatures:\n* `View(Context context)`\n* `View(Context context, AttributeSet attrs)`\n* `View(Context context, AttributeSet attrs, int defStyle)`\n\nIf your custom view needs to perform initialization which does not apply when used in a layout editor, you can surround the given code with a check to see if `View#isInEditMode()` is false, since that method will return `false` at runtime but true within a user interface editor."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 80
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Usability"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "originalUriBaseIds": {
+                "%SRCROOT%": {
+                    "uri": "file:///home/runner/work/humanome-android/humanome-android/"
+                }
+            },
+            "results": [
+                {
+                    "ruleId": "OldTargetApi",
+                    "ruleIndex": 2,
+                    "message": {
+                        "text": "Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details.",
+                        "markdown": "Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/build.gradle.kts"
+                                },
+                                "region": {
+                                    "startLine": 14,
+                                    "startColumn": 9,
+                                    "endLine": 14,
+                                    "endColumn": 23,
+                                    "charOffset": 343,
+                                    "charLength": 14,
+                                    "snippet": {
+                                        "text": "targetSdk = 36"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 12,
+                                    "endLine": 17,
+                                    "snippet": {
+                                        "text": "        applicationId = \"co.humanome.app\"\n        minSdk = 26\n        targetSdk = 36\n        versionCode = 4\n        versionName = \"1.1.1\"\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Update targetSdkVersion to 37"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/build.gradle.kts"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 14,
+                                                "startColumn": 21,
+                                                "charOffset": 355,
+                                                "endLine": 14,
+                                                "endColumn": 23,
+                                                "charLength": 2
+                                            },
+                                            "insertedContent": {
+                                                "text": "37"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "3ced8679a6625904"
+                    }
+                },
+                {
+                    "ruleId": "UnusedAttribute",
+                    "ruleIndex": 3,
+                    "message": {
+                        "text": "Attribute localeConfig is only used in API level 33 and higher (current min is 26)",
+                        "markdown": "Attribute `localeConfig` is only used in API level 33 and higher (current min is 26)"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/AndroidManifest.xml"
+                                },
+                                "region": {
+                                    "startLine": 15,
+                                    "startColumn": 9,
+                                    "endLine": 15,
+                                    "endColumn": 46,
+                                    "charOffset": 630,
+                                    "charLength": 37,
+                                    "snippet": {
+                                        "text": "android:localeConfig=\"@xml/languages\""
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 13,
+                                    "endLine": 18,
+                                    "snippet": {
+                                        "text": "        android:icon=\"@mipmap/ic_launcher\"\n        android:label=\"@string/app_name\"\n        android:localeConfig=\"@xml/languages\"\n        android:supportsRtl=\"true\"\n        android:theme=\"@style/Theme.Humanome\"\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "a4795c06e5c67bb7"
+                    }
+                },
+                {
+                    "ruleId": "ModifierParameter",
+                    "ruleIndex": 0,
+                    "message": {
+                        "text": "Modifier parameter should be the first optional parameter"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/co/humanome/app/ui/Theme.kt"
+                                },
+                                "region": {
+                                    "startLine": 113,
+                                    "startColumn": 57,
+                                    "endLine": 113,
+                                    "endColumn": 65,
+                                    "charOffset": 5586,
+                                    "charLength": 8,
+                                    "snippet": {
+                                        "text": "modifier"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 111,
+                                    "endLine": 116,
+                                    "snippet": {
+                                        "text": "/** A small button among others in a row. */\n@Composable\nfun Chip(text: String?, @DrawableRes icon: Int? = null, modifier: Modifier = Modifier, label: String? = null, onClick: () -> Unit) = Button(\n    onClick, modifier.heightIn(min = 40.dp), shape = RoundedCornerShape(12.dp),\n    colors = ButtonDefaults.buttonColors(ink.patch, ink.text), contentPadding = PaddingValues(horizontal = 13.dp, vertical = 8.dp),\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "6968798e6e2663c6"
+                    }
+                },
+                {
+                    "ruleId": "ObsoleteSdkInt",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi.",
+                        "markdown": "This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 26. Merge all the resources in this folder into `mipmap-anydpi`."
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/res/mipmap-anydpi-v26"
+                                },
+                                "region": {
+                                    "startLine": 1
+                                }                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                    }
+                },
+                {
+                    "ruleId": "ViewConstructor",
+                    "ruleIndex": 5,
+                    "message": {
+                        "text": "Custom view Surface is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int)",
+                        "markdown": "Custom view `Surface` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/co/humanome/app/body/BodyStage.kt"
+                                },
+                                "region": {
+                                    "startLine": 26,
+                                    "startColumn": 11,
+                                    "endLine": 26,
+                                    "endColumn": 18,
+                                    "charOffset": 1150,
+                                    "charLength": 7,
+                                    "snippet": {
+                                        "text": "Surface"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 24,
+                                    "endLine": 29,
+                                    "snippet": {
+                                        "text": "     * chip exists for that surface alone.\n     */\n    class Surface(context: Context, private val stage: BodyStage) : GLSurfaceView(context) {\n        internal val renderer = BodyRenderer()\n\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "35c86eea6de21771"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 4,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/co/humanome/app/ui/Common.kt"
+                                },
+                                "region": {
+                                    "startLine": 131,
+                                    "startColumn": 50,
+                                    "endLine": 131,
+                                    "endColumn": 68,
+                                    "charOffset": 6571,
+                                    "charLength": 18,
+                                    "snippet": {
+                                        "text": "Uri.parse(address)"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 129,
+                                    "endLine": 134,
+                                    "snippet": {
+                                        "text": "fun Context.open(address: String) {\n    try {\n        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(address)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))\n    } catch (_: ActivityNotFoundException) {\n        // A device without a browser has nowhere to show it.\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/co/humanome/app/ui/Common.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 131,
+                                                "startColumn": 50,
+                                                "charOffset": 6571,
+                                                "endLine": 131,
+                                                "endColumn": 68,
+                                                "charLength": 18
+                                            },
+                                            "insertedContent": {
+                                                "text": "address.toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "9ea724b3c426b563"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 4,
+                    "message": {
+                        "text": "Use the KTX extension function String.toUri instead?",
+                        "markdown": "Use the KTX extension function `String.toUri` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/co/humanome/app/pro/Pro.kt"
+                                },
+                                "region": {
+                                    "startLine": 184,
+                                    "startColumn": 40,
+                                    "endLine": 184,
+                                    "endColumn": 148,
+                                    "charOffset": 8309,
+                                    "charLength": 108,
+                                    "snippet": {
+                                        "text": "Uri.parse(\"https://play.google.com/store/account/subscriptions?sku=$PRODUCT&package=${context.packageName}\")"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 182,
+                                    "endLine": 187,
+                                    "snippet": {
+                                        "text": "        const val PRODUCT = \"pro\"\n        fun manage(context: Context) = context.startActivity(\n            Intent(Intent.ACTION_VIEW, Uri.parse(\"https://play.google.com/store/account/subscriptions?sku=$PRODUCT&package=${context.packageName}\")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),\n        )\n    }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the toUri extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/co/humanome/app/pro/Pro.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 184,
+                                                "startColumn": 40,
+                                                "charOffset": 8309,
+                                                "endLine": 184,
+                                                "endColumn": 148,
+                                                "charLength": 108
+                                            },
+                                            "insertedContent": {
+                                                "text": "\"https://play.google.com/store/account/subscriptions?sku=$PRODUCT&package=${context.packageName}\".toUri()"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "2054ab4dbd40d27d"
+                    }
+                },
+                {
+                    "ruleId": "UseKtx",
+                    "ruleIndex": 4,
+                    "message": {
+                        "text": "Use the KTX extension function SharedPreferences.edit instead?",
+                        "markdown": "Use the KTX extension function `SharedPreferences.edit` instead?"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/src/main/java/co/humanome/app/quiz/Rating.kt"
+                                },
+                                "region": {
+                                    "startLine": 21,
+                                    "startColumn": 9,
+                                    "endLine": 21,
+                                    "endColumn": 20,
+                                    "charOffset": 898,
+                                    "charLength": 11,
+                                    "snippet": {
+                                        "text": "kept.edit()"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 19,
+                                    "endLine": 24,
+                                    "snippet": {
+                                        "text": "        val now = System.currentTimeMillis()\n        if (!isTime(rounds, share, kept.getLong(\"asked\", 0), now)) return\n        kept.edit().putLong(\"asked\", now).apply()\n        val play = ReviewManagerFactory.create(activity)\n        play.requestReviewFlow().addOnSuccessListener { if (!activity.isFinishing) play.launchReviewFlow(activity, it) }\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with the edit extension function"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/src/main/java/co/humanome/app/quiz/Rating.kt"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 21,
+                                                "startColumn": 14,
+                                                "charOffset": 903,
+                                                "endLine": 21,
+                                                "endColumn": 19,
+                                                "charLength": 5
+                                            },
+                                            "insertedContent": {
+                                                "text": "edit"
+                                            }
+                                        },
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 21,
+                                                "startColumn": 19,
+                                                "charOffset": 908,
+                                                "endLine": 21,
+                                                "endColumn": 20,
+                                                "charLength": 1
+                                            },
+                                            "insertedContent": {
+                                                "text": " {"
+                                            }
+                                        },
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 21,
+                                                "startColumn": 20,
+                                                "charOffset": 909,
+                                                "endLine": 21,
+                                                "endColumn": 21,
+                                                "charLength": 1
+                                            },
+                                            "insertedContent": {
+                                                "text": ""
+                                            }
+                                        },
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 21,
+                                                "startColumn": 42,
+                                                "charOffset": 931,
+                                                "endLine": 21,
+                                                "endColumn": 50,
+                                                "charLength": 8
+                                            },
+                                            "insertedContent": {
+                                                "text": "}"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "a8583d3fe3d382bb"
+                    }
+                }
+            ]
+        }
+    ]
+}
