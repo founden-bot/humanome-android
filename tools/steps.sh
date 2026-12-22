@@ -59,13 +59,15 @@ walk() {
   [ $built = 0 ] || { errors "$OUT/debug.log" > "$OUT/errors.txt"; tail -60 "$OUT/debug.log" >> "$OUT/errors.txt"; wait; return 1; }
   wait
   adb get-state > /dev/null 2>&1 || return 1
+  # The release build first on the phone and last on the tablet, so what the shrinker breaks shows early.
+  [ "$LANE" = phone ] && { bash tools/release-check.sh "$OUT"; sh /tmp/send.sh part; }
   adb uninstall co.humanome.app > /dev/null 2>&1
   adb install -r -g app/build/outputs/apk/debug/app-debug.apk && adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
   adb shell settings put global sysui_demo_allowed 1
   demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
   demo enter; demo clock -e hhmm 0941; demo battery -e level 100 -e plugged false; demo network -e wifi show -e level 4 -e fully true; demo network -e mobile hide; demo notifications -e visible false
   adb logcat -c
-  for t in ${TESTS:-a_bodyAndPart b_layers c_quiz d_findIt e_library f_proAndYou g_tutor}; do
+  for t in ${TESTS:-h_store a_bodyAndPart b_layers c_quiz d_findIt e_library f_proAndYou g_tutor}; do
     adb shell am instrument -w -e class "co.humanome.app.WalkTest#$t" co.humanome.app.test/androidx.test.runner.AndroidJUnitRunner > "$OUT/$t.txt" 2>&1
     grep -q "^OK" "$OUT/$t.txt" && echo "$t passed" || { echo "$t FAILED"; grep -m3 -E "Error|Exception" "$OUT/$t.txt"; }
     rm -rf "$OUT/shots"; adb pull -q /sdcard/Android/data/co.humanome.app/files/shots "$OUT/shots" > /dev/null 2>&1
@@ -73,7 +75,7 @@ walk() {
   done
   adb logcat -d | grep -E "AndroidRuntime|Body  |FATAL|co.humanome.app.*(E|F) " | tail -80 > "$OUT/logcat.txt"
   sh /tmp/send.sh part
-  bash tools/release-check.sh "$OUT"
+  [ "$LANE" = phone ] || bash tools/release-check.sh "$OUT"
 }
 
 case "$LANE" in

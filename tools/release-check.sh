@@ -31,8 +31,9 @@ P
 sleep 8; shot body
 tap search && adb shell input text femur && sleep 2 && shot search
 tap "Femur (left)" && sleep 3 && shot femur
+# Left with Back and opened again: the app lives on, its window is a new one.
 adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
-adb shell am start -n co.humanome.app/.MainActivity > /dev/null; sleep 2
+adb shell am start -n co.humanome.app/.MainActivity > /dev/null; sleep 3; shot reopened
 tap tab-Practice && tap start-first && sleep 3 && tap option-0 && shot quiz
 tap close-quiz; sleep 1
 tap tab-You && tap see-pro && sleep 3 && shot pro
@@ -43,5 +44,9 @@ adb shell input keyevent HOME; sleep 2; adb shell am start -n co.humanome.app/.M
 adb shell cmd uimode night no > /dev/null; sleep 2
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 5; shot turned
 adb shell settings put system user_rotation 0; sleep 2
+# Every window is thrown away as it is left, as when memory runs short.
+adb shell settings put global always_finish_activities 1
+for i in 1 2 3; do adb shell input keyevent HOME; sleep 1; adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n co.humanome.app/.MainActivity > /dev/null; sleep 3; done; shot remade
+adb shell settings put global always_finish_activities 0
 adb logcat -d | grep -E -A12 "FATAL EXCEPTION|Fatal signal" | head -40 > "$OUT/release-crash.txt"
 [ -s "$OUT/release-crash.txt" ] && { echo "release FAILED: it crashed"; head -6 "$OUT/release-crash.txt"; } || echo "release walked without a crash"

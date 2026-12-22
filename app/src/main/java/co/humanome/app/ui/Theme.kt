@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -86,7 +87,8 @@ fun HumanomeTheme(content: @Composable () -> Unit) {
         onSurfaceVariant = ink.quiet, outline = ink.quiet, outlineVariant = ink.line, error = ink.wrong, secondaryContainer = ink.brand.copy(alpha = 0.12f),
         onSecondaryContainer = ink.brand,
     )
-    CompositionLocalProvider(LocalInk provides ink) { MaterialTheme(colorScheme = scheme, content = content) }
+    // Words that name no colour take the ink's: Compose's own default is black, which cannot be read on a dark card.
+    CompositionLocalProvider(LocalInk provides ink, LocalContentColor provides ink.text) { MaterialTheme(colorScheme = scheme, content = content) }
 }
 
 @Composable

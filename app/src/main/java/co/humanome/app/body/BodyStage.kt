@@ -14,13 +14,37 @@ import kotlin.math.roundToInt
 data class Cover(val left: Int = 0, val top: Int = 0, val right: Int = 0, val bottom: Int = 0)
 
 /**
- * The one surface the app draws a body on, behind every screen. The explorer and a quiz each have a controller; the last
- * one shown has the surface.
+ * What the app's body is drawn on, behind every screen. The explorer and a quiz each have a controller, and the last one
+ * shown has the stage. Android may close the app's window and make a new one while the app itself lives on (memory ran
+ * short, or it was left with Back): each window brings a surface of its own, and the one in front has the stage.
  */
 class BodyStage {
-    private var view: GLSurfaceView? = null
-    private val renderer = BodyRenderer()
-    private var scale = 1f
+    /**
+     * One window's surface, with a renderer of its own: it draws on a thread of its own, and what it hands the graphics
+     * chip exists for that surface alone.
+     */
+    class Surface(context: Context, private val stage: BodyStage) : GLSurfaceView(context) {
+        internal val renderer = BodyRenderer()
+
+        init {
+            setEGLContextClientVersion(3)
+            setEGLConfigChooser(Smooth())
+            preserveEGLContextOnPause = true
+            setRenderer(renderer)
+            renderMode = RENDERMODE_WHEN_DIRTY
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            if (w <= 0 || h <= 0) return
+            val scale = reduced(w, h)
+            holder.setFixedSize((w * scale).roundToInt(), (h * scale).roundToInt())
+            stage.fit(this)
+        }
+    }
+
+    private var front: Surface? = null
     private var ground = 0xFFECEFF4.toInt()
 
     var width = 0
@@ -30,32 +54,25 @@ class BodyStage {
     var current: BodyController? = null
         private set
 
-    fun surface(context: Context): GLSurfaceView = GLSurfaceView(context).also {
-        it.setEGLContextClientVersion(3)
-        it.setEGLConfigChooser(Smooth())
-        it.preserveEGLContextOnPause = true
-        it.setRenderer(renderer)
-        it.renderMode = GLSurfaceView.RENDERMODE_WHEN_DIRTY
-        it.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        it.addOnLayoutChangeListener { _, l, t, r, b, _, _, _, _ -> sized(r - l, b - t) }
-        view = it
+    /** The window of this surface has come to the front. */
+    fun resume(surface: Surface) {
+        front = surface
+        surface.onResume()
+        fit(surface)
     }
 
-    private fun sized(w: Int, h: Int) {
-        if (w <= 0 || h <= 0 || (w == width && h == height)) return
-        width = w
-        height = h
-        // A phone's densest screen has far more dots than an eye can tell apart on a turning body.
-        scale = min(1f, 1080f / min(w, h))
-        view?.holder?.setFixedSize((w * scale).roundToInt(), (h * scale).roundToInt())
+    /** The window of this surface has gone from the front. */
+    fun pause(surface: Surface) = surface.onPause()
+
+    private fun fit(surface: Surface) {
+        if (surface !== front || surface.width <= 0 || surface.height <= 0) return
+        if (surface.width == width && surface.height == height) {
+            current?.redraw()
+            return
+        }
+        width = surface.width
+        height = surface.height
         current?.sized()
-    }
-
-    fun pause() = view?.onPause()
-
-    fun resume() {
-        view?.onResume()
-        current?.redraw()
     }
 
     fun ground(color: Int) {
@@ -72,10 +89,12 @@ class BodyStage {
 
     fun draw(from: BodyController, painting: Painting, viewProjection: FloatArray, eye: Vec, orbit: Orbit, cover: Cover) {
         if (from !== current || width == 0) return
+        val surface = front ?: return
+        val scale = reduced(width, height)
         val left = (cover.left * scale).roundToInt()
         val wide = ((width - cover.left - cover.right) * scale).roundToInt()
-        renderer.frame = Frame(painting, viewProjection, eye, orbit.right, orbit.up, intArrayOf(left, 0, wide, (height * scale).roundToInt()), ground)
-        view?.requestRender()
+        surface.renderer.frame = Frame(painting, viewProjection, eye, orbit.right, orbit.up, intArrayOf(left, 0, wide, (height * scale).roundToInt()), ground)
+        surface.requestRender()
     }
 
     /** Smooth edges (four samples a dot) where the graphics chip offers them, plain ones where it does not. */
@@ -93,5 +112,10 @@ class BodyStage {
             }
             error("no OpenGL ES 3 surface")
         }
+    }
+
+    private companion object {
+        /** A phone's densest screen has far more dots than an eye can tell apart on a turning body. */
+        fun reduced(width: Int, height: Int) = min(1f, 1080f / min(width, height))
     }
 }

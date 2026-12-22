@@ -34,12 +34,15 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import co.humanome.app.body.BodyStage
 import co.humanome.app.ui.ConsentSheet
 import co.humanome.app.ui.ExploreScreen
 import co.humanome.app.ui.HumanomeTheme
@@ -75,14 +78,8 @@ class MainActivity : ComponentActivity() {
         app?.run {
             val still = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
             explore.controller.still = still
-            stage.resume()
             pro.refresh()
         }
-    }
-
-    override fun onPause() {
-        app?.stage?.pause()
-        super.onPause()
     }
 }
 
@@ -105,7 +102,13 @@ private fun Root(app: AppModel) {
     }
     BoxWithConstraints(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
         val wide = maxWidth >= 720.dp
-        AndroidView({ app.stage.surface(it) }, Modifier.fillMaxSize())
+        val context = LocalContext.current
+        val surface = remember { BodyStage.Surface(context, app.stage) }
+        LifecycleResumeEffect(surface) {
+            app.stage.resume(surface)
+            onPauseOrDispose { app.stage.pause(surface) }
+        }
+        AndroidView({ surface }, Modifier.fillMaxSize())
         if (!app.explore.ready) CircularProgressIndicator(Modifier.align(Alignment.Center), color = ink.brand)
         val quiz = app.quiz
         if (quiz == null) {

@@ -191,4 +191,19 @@ class WalkTest {
         find(By.res("send-report"))
         shot("report")
     }
+
+    /** The pictures the store shows: closer than a student starts, and each with the layers its line is about. */
+    @Test
+    fun h_store() {
+        val upper = "frame" to "0,1.33,0,0.2"
+        open("layers" to "skeleton,cardiovascular,organs", upper)
+        shot("store-body")
+        open("layers" to "skeleton,muscular")
+        shot("store-muscles")
+        phone.executeShellCommand("cmd uimode night yes")
+        Thread.sleep(1500)
+        open("layers" to "skeleton,nervous", upper)
+        shot("store-nerves")
+        phone.executeShellCommand("cmd uimode night no")
+    }
 }
