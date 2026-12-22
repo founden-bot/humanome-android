@@ -71,6 +71,28 @@ class QuizTest {
         assertTrue(atlas.search("zzzz").isEmpty())
     }
 
+    /** The stores' age ratings rest on this: the external genitals are drawn when someone asks for them, never before. */
+    @Test
+    fun theExternalGenitalsAreDrawnOnlyWhenAskedFor() {
+        fun part(key: String) = atlas.partIndex.getValue(key)
+        val testis = part("Testis.l")
+        val usual = atlas.leftOut(open = null)
+        assertTrue(listOf("Glans penis", "Testis.l", "Testis.r", "Urogenital region.l").all { part(it) in usual })
+        assertFalse(part("Prostate") in usual || part("Urinary bladder") in usual)
+        assertEquals(usual, atlas.leftOut(open = part("Prostate")))
+        assertTrue(atlas.leftOut(open = testis).isEmpty())
+        // An organ someone asks about is lit whole, and brings nothing else with it.
+        assertFalse(atlas.leftOut(null, atlas.affects.getValue("reproductive").parts).any { it in atlas.affects.getValue("reproductive").parts })
+        assertTrue(testis in atlas.leftOut(null, atlas.affects.getValue("bladder").parts))
+        for (set in atlas.sets) for (level in builder.levels(set)) {
+            val asked = builder.round(QuizLaunch(set, level, false), random = Random(3)).map { it.structure }
+            val needs = asked.any { s -> atlas.structures[s].allParts.any { it in usual } }
+            assertEquals("${set.id} ${level.id}", if (needs) emptySet<Int>() else usual, atlas.leftOut(asked))
+        }
+        assertEquals(usual, atlas.leftOut(atlas.sets.first { it.id == "major-bones" }.items))
+        assertTrue(atlas.leftOut(atlas.sets.first { it.id == "male-reproductive" }.items).isEmpty())
+    }
+
     @Test
     fun aRatingIsAskedOnlyAfterDoingWellAndSeldom() {
         val day = 86_400_000L

@@ -39,8 +39,8 @@ try {
     const releaseNotes = [];
     for (const language of readdirSync(root).filter((l) => existsSync(join(root, l, "title.txt")))) {
       const text = (n) => readFileSync(join(root, language, `${n}.txt`), "utf8").trim();
-      await google("PATCH", `${at}/listings/${language}`, { language, title: text("title"), shortDescription: text("short_description"), fullDescription: text("full_description") });
-      const own = news[language] ? language : { "es-419": "es-MX", "it-IT": "it" }[language] ?? language;
+      await google("PUT", `${at}/listings/${language}`, { language, title: text("title"), shortDescription: text("short_description"), fullDescription: text("full_description") });
+      const own = news[language] ? language : { "es-419": "es-MX", "it-IT": "it" }[language] ?? (language.startsWith("en-") ? "en-US" : language);
       if (!news[own] || news[own].length > 500) throw new Error(`no usable news for ${language}`);
       releaseNotes.push({ language, text: news[own] });
     }

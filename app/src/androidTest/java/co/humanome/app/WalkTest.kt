@@ -198,6 +198,36 @@ class WalkTest {
         shot("report")
     }
 
+    /** The external genitals: a switch under the layers, and a part opened by its name brings them. */
+    @Test
+    fun j_onAsk() {
+        open()
+        fun switch() {
+            tap("layers")
+            for (go in 1..4) if (!phone.hasObject(By.res("layer-genitals"))) {
+                phone.swipe(phone.displayWidth / 2, (phone.displayHeight * 0.85).toInt(), phone.displayWidth / 2, (phone.displayHeight * 0.45).toInt(), 20)
+                Thread.sleep(500)
+            }
+            tap("layer-genitals")
+        }
+        switch()
+        shot("ask-switch")
+        phone.pressBack()
+        shot("ask-on")
+        switch()
+        phone.pressBack()
+        shot("ask-off")
+        tap("search")
+        find(By.res("search-field")).text = "testis"
+        find(By.textStartsWith("Testis")).click()
+        find(By.res("part-title"))
+        Thread.sleep(2500)
+        shot("ask-part")
+        tap("close-part")
+        Thread.sleep(1500)
+        shot("ask-closed")
+    }
+
     /** The pictures the store shows: closer than a student starts, and each with the layers its line is about. */
     @Test
     fun h_store() {

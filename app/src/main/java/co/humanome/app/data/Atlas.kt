@@ -15,6 +15,8 @@ import java.text.Normalizer
 class Atlas(
     val systems: List<BodySystem>,
     val parts: List<Part>,
+    /** The external genitals: drawn only when asked for, see [leftOut]. */
+    val onAsk: Set<Int>,
     val structures: List<Structure>,
     val sections: List<Section>,
     val levels: List<Level>,
@@ -155,6 +157,15 @@ class Atlas(
     }
 
     private fun names(p: Part) = fold((listOf(p.l) + p.n.orEmpty() + listOfNotNull(p.c, p.w, p.latin)).joinToString(" | "))
+
+    /** What a view of the body leaves out: the external genitals, unless one of them is open. One that is lit is drawn. */
+    fun leftOut(open: Int?, lit: List<Int> = emptyList()): Set<Int> = if (open in onAsk) emptySet() else onAsk - lit.toSet()
+
+    /**
+     * The same for a quiz round. A round that asks for one of them shows them all from its first question, so the body
+     * never gives an answer away.
+     */
+    fun leftOut(asking: List<Int>): Set<Int> = if (asking.any { s -> structures[s].allParts.any { it in onAsk } }) emptySet() else onAsk
 
     /** Puts everything it says into the words' language. What the words lack stays English. */
     fun speak(words: Words): Atlas {

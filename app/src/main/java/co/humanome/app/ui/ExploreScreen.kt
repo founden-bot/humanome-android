@@ -290,6 +290,9 @@ private fun LayersSheet(app: AppModel, close: () -> Unit) {
             Group(null, tr("The sheets that wrap muscles and organs. Off, so you see what lies under them.")) {
                 row("sheets", tr("Fascia and membranes"), null, explore.sheets) { explore.showSheets(it) }
             }
+            Group(null, tr("Off until you turn them on, open one of these parts, or play a quiz that asks for them.")) {
+                row("genitals", tr("External genitals"), null, explore.genitals) { explore.showGenitals(it) }
+            }
             QuietButton(tr("Reset the body"), Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 explore.resetLayers()
                 close()

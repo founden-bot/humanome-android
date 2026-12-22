@@ -73,7 +73,7 @@ walk() {
   [ "$LANE" = phone ] && export LANGS="de es fr"; [ "$LANE" = tablet ] && export LANGS="nl it pt-BR"
   bash tools/languages-check.sh "$OUT"; sh /tmp/send.sh part
   adb logcat -c
-  for t in ${TESTS:-h_store a_bodyAndPart b_layers c_quiz d_findIt e_library f_proAndYou g_tutor}; do
+  for t in ${TESTS:-h_store a_bodyAndPart b_layers c_quiz d_findIt e_library f_proAndYou g_tutor j_onAsk}; do
     adb shell am instrument -w -e class "co.humanome.app.WalkTest#$t" co.humanome.app.test/androidx.test.runner.AndroidJUnitRunner > "$OUT/$t.txt" 2>&1
     grep -q "^OK" "$OUT/$t.txt" && echo "$t passed" || { echo "$t FAILED"; grep -m3 -E "Error|Exception" "$OUT/$t.txt"; }
     rm -rf "$OUT/shots"; adb pull -q /sdcard/Android/data/co.humanome.app/files/shots "$OUT/shots" > /dev/null 2>&1

@@ -4,7 +4,8 @@
  *
  * Puts Pro's regional price (apps/app/src/lib/regional-prices.ts: one price, the same countries as on the site and in
  * the App Store) on both base plans in Google Play. Google itself turns the dollar price into each country's currency,
- * with its tax and its usual endings. Every other country keeps the price it has. Without --set it only shows what it
+ * with its tax and its usual endings. The rates move daily: a price within 5% of today's stays as it is. Every other
+ * country keeps the price it has. Without --set it only shows what it
  * would change; with it, the subscription is read back afterwards and compared.
  */
 import { join } from "node:path";
@@ -19,6 +20,9 @@ const CENTS = { monthly: MONTH, yearly: yearlyCentsOf?.(MONTH) ?? Math.round((MO
 
 const amount = (m) => Number((Number(m.units ?? 0) + (m.nanos ?? 0) / 1e9).toFixed(2));
 const shown = (m) => `${m.currencyCode} ${amount(m)}`;
+
+/** Whether a price is still today's, give or take the exchange rate. */
+const holds = (is, should) => is.currencyCode === should.currencyCode && Math.abs(amount(is) - amount(should)) <= 0.05 * amount(should);
 
 const before = await google("GET", "/subscriptions/pro");
 const want = {};
@@ -38,7 +42,7 @@ for (const plan of before.basePlans) {
     const price = want[plan.basePlanId][r.regionCode]?.price;
     if (!price) { console.log("Google has no price for", r.regionCode); continue; }
     (lines[r.regionCode] ??= {})[plan.basePlanId] = `${shown(r.price)} -> ${shown(price)}`;
-    if (shown(r.price) !== shown(price)) { r.price = price; changed++; }
+    if (!holds(r.price, price)) { r.price = price; changed++; }
   }
 }
 for (const [code, l] of Object.entries(lines)) console.log(code, "| month", l.monthly, "| year", l.yearly);
@@ -50,6 +54,6 @@ const after = await google("GET", "/subscriptions/pro");
 let wrong = 0;
 for (const plan of after.basePlans) for (const r of plan.regionalConfigs) {
   const should = regionTierOfCountry(r.regionCode) ? want[plan.basePlanId]?.[r.regionCode]?.price : before.basePlans.find((p) => p.basePlanId === plan.basePlanId).regionalConfigs.find((x) => x.regionCode === r.regionCode).price;
-  if (!should || shown(should) !== shown(r.price)) { wrong++; console.log("NOT as set:", plan.basePlanId, r.regionCode, shown(r.price)); }
+  if (!should || !holds(r.price, should)) { wrong++; console.log("NOT as set:", plan.basePlanId, r.regionCode, shown(r.price)); }
 }
 console.log("read back:", after.basePlans.map((p) => `${p.basePlanId} ${p.state} ${p.regionalConfigs.length} regions, US ${shown(p.regionalConfigs.find((r) => r.regionCode === "US").price)}`).join("; "), `| ${wrong} not as set`);

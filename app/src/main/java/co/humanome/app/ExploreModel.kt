@@ -37,6 +37,10 @@ class ExploreModel(private val atlas: Atlas, val controller: BodyController) {
     var sheets by mutableStateOf(false)
         private set
 
+    /** The external genitals are drawn whatever is open or lit. */
+    var genitals by mutableStateOf(false)
+        private set
+
     /** Where the store pictures start, set by a test before or after the body has come up. */
     var demoFrame: List<Float>? = null
         set(value) {
@@ -47,6 +51,9 @@ class ExploreModel(private val atlas: Atlas, val controller: BodyController) {
     private fun frameDemo() = demoFrame?.let { controller.frame(Vec(it[0], it[1], it[2]), it[3]) }
 
     private var lit: List<Int> = emptyList()
+
+    /** The lit parts are organs someone asked about, not a whole system. */
+    private var litLocal = false
 
     init {
         controller.onMoved = { moved = it }
@@ -98,10 +105,16 @@ class ExploreModel(private val atlas: Atlas, val controller: BodyController) {
         controller.body.showsSheets = on
     }
 
+    fun showGenitals(on: Boolean) {
+        genitals = on
+        style()
+    }
+
     fun resetLayers() {
         systems = usual
         hidden = emptySet()
         showSheets(false)
+        genitals = false
         clear()
         draw()
         controller.home()
@@ -158,11 +171,13 @@ class ExploreModel(private val atlas: Atlas, val controller: BodyController) {
         val known = affects.mapNotNull { atlas.affects[it] }
         if (known.isEmpty()) return
         // A whole system beside a named organ would bury the organ.
-        val use = known.filter { it.local }.ifEmpty { known }
+        val local = known.filter { it.local }
+        val use = local.ifEmpty { known }
         val parts = use.flatMap { it.parts }
         part = null
         focused = true
         lit = parts
+        litLocal = local.isNotEmpty()
         litTitle = title ?: use.joinToString(", ") { it.label }
         systems = systems + parts.map { atlas.parts[it].s }
         draw { if (lit === parts) controller.frame(parts, 1.5f, 0.2f) }
@@ -170,7 +185,7 @@ class ExploreModel(private val atlas: Atlas, val controller: BodyController) {
 
     private fun style() {
         val p = part
-        controller.body.hide(hidden)
+        controller.body.hide(if (genitals) hidden else hidden + atlas.leftOut(p, if (litLocal) lit else emptyList()))
         if (p != null) {
             controller.body.light(mapOf(p to Tone.Target), if (focused) Surround.Ghost else Surround.Solid)
         } else {

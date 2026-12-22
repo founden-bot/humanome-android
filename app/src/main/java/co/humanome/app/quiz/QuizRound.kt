@@ -37,6 +37,7 @@ class QuizRound(val launch: QuizLaunch, private val atlas: Atlas, private val lo
     var ready by mutableStateOf(false)
         private set
     private var away: Set<Int> = emptySet()
+    private val out: Set<Int> = atlas.leftOut(questions.map { it.structure })
 
     val question: QuizQuestion get() = questions[index]
     val structure: Atlas.Structure get() = atlas.structures[question.structure]
@@ -61,7 +62,7 @@ class QuizRound(val launch: QuizLaunch, private val atlas: Atlas, private val lo
         controller.body.prepare(want) {
             if (index != at) return@prepare
             controller.body.show(want)
-            controller.body.hide(emptySet())
+            controller.body.hide(out)
             controller.body.pin(null)
             ready = true
             pose()
@@ -120,7 +121,7 @@ class QuizRound(val launch: QuizLaunch, private val atlas: Atlas, private val lo
         phase = Phase.Asking
         controller.body.pin(null)
         controller.body.light(emptyMap(), Surround.Solid)
-        controller.body.hide(away)
+        controller.body.hide(away + out)
     }
 
     fun chooseAimed() {
@@ -146,7 +147,7 @@ class QuizRound(val launch: QuizLaunch, private val atlas: Atlas, private val lo
         log.answered(structure.id, right)
         phase = Phase.Answered(right, said)
         val body = controller.body
-        body.hide(emptySet())
+        body.hide(out)
         val pin = structure.pin
         if (pin != null) {
             mark((listOf(pin.at) + pin.also).map(::vec), Tone.Right)
