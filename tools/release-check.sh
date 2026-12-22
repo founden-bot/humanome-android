@@ -1,11 +1,12 @@
 #!/bin/bash
 # Opens the shrunk release build, the one people get, and goes through its main screens: what the shrinker breaks shows
-# only here. $1 is the folder whose files are sent back. Signed with the machine's own debug key, for this check alone.
+# only here. $1 is the folder whose files are sent back. Signed with a key made here, for this check alone.
 OUT=$1; mkdir -p "$OUT/release-shots"
 gradle -q :app:assembleRelease > "$OUT/release-apk.log" 2>&1 || { echo "release apk FAILED"; tail -20 "$OUT/release-apk.log"; exit 1; }
 SIGN=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+[ -f /tmp/check.p12 ] || keytool -genkeypair -keystore /tmp/check.p12 -storetype PKCS12 -storepass checkcheck -alias check -keyalg RSA -keysize 2048 -dname CN=check > /dev/null 2>&1
 cp app/build/outputs/apk/release/app-release-unsigned.apk /tmp/release.apk
-"$SIGN" sign --ks ~/.android/debug.keystore --ks-pass pass:android /tmp/release.apk || { echo "signing FAILED"; exit 1; }
+"$SIGN" sign --ks /tmp/check.p12 --ks-pass pass:checkcheck /tmp/release.apk || { echo "signing FAILED"; exit 1; }
 adb uninstall co.humanome.app > /dev/null 2>&1; adb install /tmp/release.apk > /dev/null || { echo "install FAILED"; exit 1; }
 adb logcat -c
 adb shell am start -W -n co.humanome.app/.MainActivity | grep -E "Status|TotalTime"
