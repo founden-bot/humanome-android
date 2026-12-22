@@ -1,0 +1,8 @@
+
+co.humanome.app.WalkTest:.
+
+Time: 27.736
+
+OK (1 test)
+
+

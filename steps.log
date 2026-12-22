@@ -1,0 +1,36 @@
+22:53:03 app and walk built: exit 0
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+All files should be loaded. Notifying the device.
+Status: ok
+TotalTime: 2018
+reopened 1:   mCurrentFocus=Window{ba7bcca u0 co.humanome.app/co.humanome.app.MainActivity}
+reopened 2:   mCurrentFocus=Window{ba7bcca u0 co.humanome.app/co.humanome.app.MainActivity}
+reopened 3:   mCurrentFocus=Window{ba7bcca u0 co.humanome.app/co.humanome.app.MainActivity}
+reopened 4:   mCurrentFocus=Window{ba7bcca u0 co.humanome.app/co.humanome.app.MainActivity}
+Warning: Activity not started, its current task has been brought to the front
+Warning: Activity not started, its current task has been brought to the front
+Warning: Activity not started, its current task has been brought to the front
+Warning: Activity not started, its current task has been brought to the front
+Warning: Activity not started, its current task has been brought to the front
+      mCurrentRotation=ROTATION_0
+      mDisplayCutout=DisplayCutout{insets=Rect(0, 132 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(479, 0 - 601, 132), Rect(0, 0 - 0, 0), Re
+release walked without a crash
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+languages walked without a crash
+h_store passed
+a_bodyAndPart passed
+b_layers passed
+c_quiz passed
+d_findIt passed
+e_library passed
+f_proAndYou passed
+g_tutor passed
+j_onAsk passed
+exit 0 in 907 s
