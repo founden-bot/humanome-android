@@ -1,0 +1,75 @@
+12-22 23:00:05.422 12477 12477 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:00:05.425 12477 12477 I AndroidRuntime: Using default boot image
+12-22 23:00:05.425 12477 12477 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:00:05.519 12477 12477 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-22 23:00:05.843 12488 12488 V GraphicsEnvironment: co.humanome.app is not listed in ANGLE allowlist or settings, returning default
+12-22 23:00:07.346   597   670 V WindowManager:         {WCT{RemoteToken{3314d4e Task{a1508aa #36 type=standard A=10223:co.humanome.app}}} m=OPEN f=NONE leash=Surface(name=Task=36)/@0x7e28650 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:00:36.483   597   670 V WindowManager:         {WCT{RemoteToken{3314d4e Task{a1508aa #36 type=standard A=10223:co.humanome.app}}} m=CLOSE f=NONE leash=Surface(name=Task=36)/@0x7e28650 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:00:37.880 12477 12477 I AndroidRuntime: VM exiting with result code 0.
+12-22 23:00:38.912 12571 12571 V GraphicsEnvironment: co.humanome.app is not listed in ANGLE allowlist or settings, returning default
+12-22 23:00:42.301 12603 12603 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:00:42.304 12603 12603 I AndroidRuntime: Using default boot image
+12-22 23:00:42.304 12603 12603 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:00:42.393 12603 12603 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-22 23:00:42.694 12614 12614 V GraphicsEnvironment: co.humanome.app is not listed in ANGLE allowlist or settings, returning default
+12-22 23:00:44.335   597   670 V WindowManager:         {WCT{RemoteToken{8374c09 Task{dfad15e #37 type=standard A=10223:co.humanome.app}}} m=OPEN f=NONE leash=Surface(name=Task=37)/@0x21e49d3 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:01:05.046   597   670 V WindowManager:         {WCT{RemoteToken{8374c09 Task{dfad15e #37 type=standard A=10223:co.humanome.app}}} m=CLOSE f=NONE leash=Surface(name=Task=37)/@0x21e49d3 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:01:06.802 12603 12603 I AndroidRuntime: VM exiting with result code 0.
+12-22 23:01:09.926 12689 12689 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:01:09.929 12689 12689 I AndroidRuntime: Using default boot image
+12-22 23:01:09.929 12689 12689 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:01:10.021 12689 12689 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-22 23:01:10.391 12700 12700 V GraphicsEnvironment: co.humanome.app is not listed in ANGLE allowlist or settings, returning default
+12-22 23:01:11.801   597   670 V WindowManager:         {WCT{RemoteToken{fef3113 Task{d78c47f #38 type=standard A=10223:co.humanome.app}}} m=OPEN f=NONE leash=Surface(name=Task=38)/@0xd86414d sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:01:39.545   597   670 V WindowManager:         {WCT{RemoteToken{fef3113 Task{d78c47f #38 type=standard A=10223:co.humanome.app}}} m=CLOSE f=NONE leash=Surface(name=Task=38)/@0xd86414d sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:01:41.036 12689 12689 I AndroidRuntime: VM exiting with result code 0.
+12-22 23:01:44.618 12758 12758 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:01:44.621 12758 12758 I AndroidRuntime: Using default boot image
+12-22 23:01:44.621 12758 12758 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:01:44.713 12758 12758 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-22 23:01:45.116 12769 12769 V GraphicsEnvironment: co.humanome.app is not listed in ANGLE allowlist or settings, returning default
+12-22 23:01:46.856   597   670 V WindowManager:         {WCT{RemoteToken{e28468d Task{db1fe92 #39 type=standard A=10223:co.humanome.app}}} m=OPEN f=NONE leash=Surface(name=Task=39)/@0xce177b7 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:02:47.780   597   670 V WindowManager:         {WCT{RemoteToken{e28468d Task{db1fe92 #39 type=standard A=10223:co.humanome.app}}} m=CLOSE f=NONE leash=Surface(name=Task=39)/@0xce177b7 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:02:49.430 12758 12758 I AndroidRuntime: VM exiting with result code 0.
+12-22 23:02:53.301 12866 12866 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:02:53.304 12866 12866 I AndroidRuntime: Using default boot image
+12-22 23:02:53.304 12866 12866 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:02:53.393 12866 12866 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-22 23:02:53.711 12877 12877 V GraphicsEnvironment: co.humanome.app is not listed in ANGLE allowlist or settings, returning default
+12-22 23:02:55.434   597   670 V WindowManager:         {WCT{RemoteToken{6fbd8f8 Task{db28e6b #40 type=standard A=10223:co.humanome.app}}} m=OPEN f=NONE leash=Surface(name=Task=40)/@0x1368555 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:03:16.441   597   670 V WindowManager:         {WCT{RemoteToken{6fbd8f8 Task{db28e6b #40 type=standard A=10223:co.humanome.app}}} m=CLOSE f=NONE leash=Surface(name=Task=40)/@0x1368555 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:03:17.996 12866 12866 I AndroidRuntime: VM exiting with result code 0.
+12-22 23:03:22.622 12934 12934 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:03:22.626 12934 12934 I AndroidRuntime: Using default boot image
+12-22 23:03:22.626 12934 12934 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:03:22.713 12934 12934 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-22 23:03:23.027 12945 12945 V GraphicsEnvironment: co.humanome.app is not listed in ANGLE allowlist or settings, returning default
+12-22 23:03:24.658   597   670 V WindowManager:         {WCT{RemoteToken{a8259a8 Task{28dcde #41 type=standard A=10223:co.humanome.app}}} m=OPEN f=NONE leash=Surface(name=Task=41)/@0x5be609a sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:03:40.879   597   670 V WindowManager:         {WCT{RemoteToken{a8259a8 Task{28dcde #41 type=standard A=10223:co.humanome.app}}} m=CLOSE f=NONE leash=Surface(name=Task=41)/@0x5be609a sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:03:41.990 12934 12934 I AndroidRuntime: VM exiting with result code 0.
+12-22 23:03:47.161 12998 12998 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:03:47.164 12998 12998 I AndroidRuntime: Using default boot image
+12-22 23:03:47.164 12998 12998 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:03:47.249 12998 12998 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-22 23:03:47.563 13009 13009 V GraphicsEnvironment: co.humanome.app is not listed in ANGLE allowlist or settings, returning default
+12-22 23:03:49.010   597   670 V WindowManager:         {WCT{RemoteToken{3010f36 Task{d08c69d #42 type=standard A=10223:co.humanome.app}}} m=OPEN f=NONE leash=Surface(name=Task=42)/@0x8b9ebf8 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:04:06.901   597   670 V WindowManager:         {WCT{RemoteToken{3010f36 Task{d08c69d #42 type=standard A=10223:co.humanome.app}}} m=CLOSE f=NONE leash=Surface(name=Task=42)/@0x8b9ebf8 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:04:08.307 12998 12998 I AndroidRuntime: VM exiting with result code 0.
+12-22 23:04:13.479 13064 13064 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:04:13.482 13064 13064 I AndroidRuntime: Using default boot image
+12-22 23:04:13.482 13064 13064 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:04:13.571 13064 13064 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-22 23:04:13.890 13075 13075 V GraphicsEnvironment: co.humanome.app is not listed in ANGLE allowlist or settings, returning default
+12-22 23:04:15.786   597   670 V WindowManager:         {WCT{RemoteToken{c026db Task{b06183a #43 type=standard A=10223:co.humanome.app}}} m=OPEN f=NONE leash=Surface(name=Task=43)/@0xe13ffd5 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:04:43.361   597   670 V WindowManager:         {WCT{RemoteToken{c026db Task{b06183a #43 type=standard A=10223:co.humanome.app}}} m=CLOSE f=NONE leash=Surface(name=Task=43)/@0xe13ffd5 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:04:44.763 13064 13064 I AndroidRuntime: VM exiting with result code 0.
+12-22 23:04:49.339 13144 13144 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:04:49.344 13144 13144 I AndroidRuntime: Using default boot image
+12-22 23:04:49.345 13144 13144 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:04:49.456 13144 13144 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-22 23:04:49.766 13156 13156 V GraphicsEnvironment: co.humanome.app is not listed in ANGLE allowlist or settings, returning default
+12-22 23:04:52.314   597   670 V WindowManager:         {WCT{RemoteToken{57efb70 Task{6f9c9c3 #44 type=standard A=10223:co.humanome.app}}} m=OPEN f=NONE leash=Surface(name=Task=44)/@0x6ceb22 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 taskParent=-1},
+12-22 23:05:43.461   597   670 V WindowManager:         {WCT{RemoteToken{57efb70 Task{6f9c9c3 #44 type=standard A=10223:co.humanome.app}}} m=CHANGE f=NONE p=WCT{RemoteToken{58858d4 DefaultTaskDisplayArea@217437105}} leash=Surface(name=Task=44)/@0x6ceb22 sb=Rect(0, 0 - 2560, 1600) eb=Rect(0, 0 - 1600, 2560) epz=Point(1600, 2560) d=0 r=0->1:0 taskParent=-1},
+12-22 23:05:50.375   597   670 V WindowManager:         {WCT{RemoteToken{57efb70 Task{6f9c9c3 #44 type=standard A=10223:co.humanome.app}}} m=TO_BACK f=NONE leash=Surface(name=Task=44)/@0x6ceb22 sb=Rect(0, 0 - 1600, 2560) eb=Rect(0, 0 - 1600, 2560) epz=Point(1600, 2560) d=0 taskParent=-1},
+12-22 23:05:52.963 13144 13144 I AndroidRuntime: VM exiting with result code 0.
+12-22 23:05:53.296   597   670 V WindowManager:         {WCT{RemoteToken{57efb70 Task{6f9c9c3 #44 type=standard A=10223:co.humanome.app}}} m=CLOSE f=NONE p=WCT{RemoteToken{58858d4 DefaultTaskDisplayArea@217437105}} leash=Surface(name=Task=44)/@0x6ceb22 sb=Rect(0, 0 - 1600, 2560) eb=Rect(0, 0 - 2560, 1600) epz=Point(2560, 1600) d=0 r=1->0:-1 taskParent=-1},
