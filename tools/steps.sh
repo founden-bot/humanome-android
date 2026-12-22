@@ -62,7 +62,7 @@ walk() {
   wait
   adb get-state > /dev/null 2>&1 || return 1
   # The release build first on the phone and last on the tablet, so what the shrinker breaks shows early.
-  [ "$LANE" = phone ] && { bash tools/release-check.sh "$OUT"; sh /tmp/send.sh part; }
+  [ "$LANE" = phone ] && [ ! -f tools/walk-only ] && { bash tools/release-check.sh "$OUT"; sh /tmp/send.sh part; }
   [ -f tools/release-only ] && { [ "$LANE" = phone ] || bash tools/release-check.sh "$OUT"; return; }
   adb uninstall co.humanome.app > /dev/null 2>&1
   adb install -r -g app/build/outputs/apk/debug/app-debug.apk && adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
@@ -70,8 +70,10 @@ walk() {
   demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
   demo enter; demo clock -e hhmm 0941; demo battery -e level 100 -e plugged false; demo network -e wifi show -e level 4 -e fully true; demo network -e mobile hide; demo notifications -e visible false
   case "$LANE" in store-*) bash tools/store-lane.sh "$OUT"; return ;; esac
+  # tools/walk-only names the walks to do alone, for a quick look at one thing.
+  [ -f tools/walk-only ] && TESTS=$(cat tools/walk-only)
   [ "$LANE" = phone ] && export LANGS="de es fr"; [ "$LANE" = tablet ] && export LANGS="nl it pt-BR"
-  bash tools/languages-check.sh "$OUT"; sh /tmp/send.sh part
+  [ -f tools/walk-only ] || { bash tools/languages-check.sh "$OUT"; sh /tmp/send.sh part; }
   adb logcat -c
   for t in ${TESTS:-h_store a_bodyAndPart b_layers c_quiz d_findIt e_library f_proAndYou g_tutor j_onAsk}; do
     adb shell am instrument -w -e class "co.humanome.app.WalkTest#$t" co.humanome.app.test/androidx.test.runner.AndroidJUnitRunner > "$OUT/$t.txt" 2>&1
@@ -81,7 +83,7 @@ walk() {
   done
   adb logcat -d | grep -E "AndroidRuntime|Body  |FATAL|co.humanome.app.*(E|F) " | tail -80 > "$OUT/logcat.txt"
   sh /tmp/send.sh part
-  [ "$LANE" = phone ] || bash tools/release-check.sh "$OUT"
+  [ "$LANE" = phone ] || [ -f tools/walk-only ] || bash tools/release-check.sh "$OUT"
 }
 
 case "$LANE" in

@@ -206,16 +206,25 @@ class WalkTest {
             tap("layers")
             for (go in 1..4) if (!phone.hasObject(By.res("layer-genitals"))) {
                 phone.swipe(phone.displayWidth / 2, (phone.displayHeight * 0.85).toInt(), phone.displayWidth / 2, (phone.displayHeight * 0.45).toInt(), 20)
-                Thread.sleep(500)
+                // The sheet opens to its full height first: a press while it moves lands beside the switch.
+                Thread.sleep(2000)
             }
             tap("layer-genitals")
         }
+        // Back takes a sheet at its full height down to half first.
+        fun close() {
+            for (go in 1..3) if (!phone.hasObject(By.res("layers"))) {
+                phone.pressBack()
+                Thread.sleep(1200)
+            }
+        }
         switch()
+        assertTrue("the switch is on", phone.hasObject(By.res("layer-genitals").hasDescendant(By.checked(true))))
         shot("ask-switch")
-        phone.pressBack()
+        close()
         shot("ask-on")
         switch()
-        phone.pressBack()
+        close()
         shot("ask-off")
         tap("search")
         find(By.res("search-field")).text = "testis"
