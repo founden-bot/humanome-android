@@ -206,10 +206,20 @@ class WalkTest {
             tap("layers")
             for (go in 1..4) if (!phone.hasObject(By.res("layer-genitals"))) {
                 phone.swipe(phone.displayWidth / 2, (phone.displayHeight * 0.85).toInt(), phone.displayWidth / 2, (phone.displayHeight * 0.45).toInt(), 20)
-                // The sheet opens to its full height first: a press while it moves lands beside the switch.
-                Thread.sleep(2000)
+                Thread.sleep(1000)
             }
+            // The sheet opens to its full height first: a press while it still moves lands beside the switch.
+            var at = find(By.res("layer-genitals")).visibleBounds
+            for (go in 1..10) {
+                Thread.sleep(700)
+                val now = find(By.res("layer-genitals")).visibleBounds
+                if (now == at) break
+                at = now
+            }
+            shot("ask-before")
             tap("layer-genitals")
+            Thread.sleep(1000)
+            shot("ask-after")
         }
         // Back takes a sheet at its full height down to half first.
         fun close() {
