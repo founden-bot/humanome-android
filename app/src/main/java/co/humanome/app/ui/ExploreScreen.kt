@@ -103,9 +103,9 @@ fun ExploreScreen(app: AppModel, wide: Boolean, bar: Dp) {
     var below by remember { mutableIntStateOf(0) }
     var above by remember { mutableIntStateOf(0) }
     val beside = with(density) { bar.toPx().roundToInt() }
-    SideEffect {
-        explore.controller.cover = if (wide) Cover(left = beside, right = with(density) { PANEL.toPx().roundToInt() }, top = above, bottom = above / 3) else Cover(top = above, bottom = below)
-    }
+    // Read here, not in the effect: an effect alone does not run again when a measured height changes.
+    val cover = if (wide) Cover(left = beside, right = with(density) { PANEL.toPx().roundToInt() }, top = above, bottom = above / 3) else Cover(top = above, bottom = below)
+    SideEffect { explore.controller.cover = cover }
     LaunchedEffect(explore.part) { if (explore.part != null) touch.performHapticFeedback(HapticFeedbackType.ContextClick) }
     BackHandler(app.tutor.isOpen || explore.part != null || explore.litTitle != null) {
         if (app.tutor.isOpen) app.tutor.isOpen = false else {

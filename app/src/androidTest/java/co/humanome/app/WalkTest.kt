@@ -117,7 +117,8 @@ class WalkTest {
         tap("tab-Practice")
         find(By.res("search-field")).text = "heart"
         Thread.sleep(800)
-        phone.wait(Until.findObjects(By.textContains("structures")), 5000).first().click()
+        // The list is still settling after the words typed, so what was found is looked for again at the press.
+        for (go in 1..5) if (runCatching { phone.wait(Until.findObject(By.res("set-heart")), 5000).click() }.isSuccess) break
         tap("level-find")
         find(By.res("show-me"), 25)
         Thread.sleep(2500)

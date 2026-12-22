@@ -72,9 +72,8 @@ fun QuizScreen(app: AppModel, round: QuizRound, wide: Boolean) {
             else -> Unit
         }
     }
-    SideEffect {
-        round.controller.cover = if (wide) Cover(right = with(density) { 400.dp.roundToPx() }, top = above, bottom = above / 3) else Cover(top = above, bottom = below)
-    }
+    val cover = if (wide) Cover(right = with(density) { 400.dp.roundToPx() }, top = above, bottom = above / 3) else Cover(top = above, bottom = below)
+    SideEffect { round.controller.cover = cover }
     if (wide) {
         Row(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
