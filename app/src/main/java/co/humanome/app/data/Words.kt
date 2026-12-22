@@ -10,6 +10,8 @@ import kotlinx.serialization.json.Json
  */
 @Serializable
 class Words(
+    /** What the app itself says. Apart from the atlas's words: "Body" is a tab here and a part of a vertebra there. */
+    val ui: Map<String, String>,
     val words: Map<String, String>,
     /** A structure's clue, by structure: text a quiz shows, then text it hides, in turn. */
     val clues: Map<String, List<String>>,
@@ -35,7 +37,7 @@ class Words(
 
 /** The text in the person's language, with `{0}`, `{1}` filled in. */
 fun tr(english: String, vararg values: Any?): String {
-    var text = Words.current?.words?.get(english) ?: english
+    var text = Words.current?.ui?.get(english) ?: english
     values.forEachIndexed { i, value -> text = text.replace("{$i}", value.toString()) }
     return text
 }

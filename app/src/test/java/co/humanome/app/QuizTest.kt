@@ -113,7 +113,7 @@ class QuizTest {
             val english = said.parts.map { it.t } + said.structures.mapNotNull { it.f } + said.conditions.map { it.t } + said.sets.flatMap { listOf(it.title, it.blurb) } + said.parts.map { it.l } + said.structures.map { it.n }
             val lost = english.distinct().filter { it !in words.words }
             assertTrue("$language lacks ${lost.size}: ${lost.take(3)}", lost.isEmpty())
-            for (text in words.words) {
+            for (text in words.ui.entries + words.words.entries) {
                 assertFalse("$language: ${text.key}", text.value.isBlank())
                 assertEquals("$language: ${text.key}", places(text.key), places(text.value))
             }
@@ -126,7 +126,7 @@ class QuizTest {
                     if (level == QuizLevel.Find) continue
                     assertEquals("$language ${set.id} ${q.options}", 4, q.options.toSet().size)
                     assertEquals(s.n, q.options[q.answer])
-                    if (level == QuizLevel.Describe) assertFalse("$language tells ${s.n}", s.clue.orEmpty().any { it.a == null && it.t.contains(s.n, ignoreCase = true) })
+                    if (level == QuizLevel.Describe) assertFalse("$language tells ${s.n}", s.clue.orEmpty().any { it.a == null && Regex("(?<!\\p{L})${Regex.escape(s.n)}(?!\\p{L})", RegexOption.IGNORE_CASE).containsMatchIn(it.t) })
                 }
             }
             // Found by its name in English and in Latin as well as in the app's own language.

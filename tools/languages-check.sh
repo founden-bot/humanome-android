@@ -4,7 +4,7 @@
 OUT=$1; shift; mkdir -p "$OUT/languages"
 adb logcat -c
 shot() { sleep 1; adb exec-out screencap -p > "$OUT/languages/$L-$1.png"; }
-word() { python3 -c "import json,sys;print(json.load(open('app/src/main/assets/text-${L%-*}.json'))['words'][sys.argv[1]])" "$1"; }
+word() { python3 -c "import json,sys;w=json.load(open('app/src/main/assets/text-${L%-*}.json'));print({**w['words'],**w['ui']}[sys.argv[1]])" "$1"; }
 # Where the thing with this id, text or spoken label is, tapped in its middle.
 tap() {
   for i in 1 2 3 4 5 6; do
@@ -25,7 +25,8 @@ P
 start() { adb shell am start "$@" -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n co.humanome.app/.MainActivity > /dev/null; }
 adb shell am force-stop co.humanome.app
 for L in ${LANGS:-de es}; do
-  adb shell input keyevent HOME; sleep 1
+  # As new: each language sees the first quiz and the page that sells Pro.
+  adb shell input keyevent HOME; adb shell pm clear co.humanome.app > /dev/null; sleep 1
   adb shell cmd locale set-app-locales co.humanome.app --user 0 --locales "$L"; sleep 1
   start; sleep 7; shot body
   tap search && adb shell input text femur && sleep 2 && shot search && tap "$(word 'Femur (left)')" && sleep 2 && shot part
