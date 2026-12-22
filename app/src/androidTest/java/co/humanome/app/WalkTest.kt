@@ -220,6 +220,17 @@ class WalkTest {
             tap("layer-genitals")
             Thread.sleep(1000)
             shot("ask-after")
+            if (phone.displayWidth > phone.displayHeight) {
+                val said = StringBuilder("screen ${phone.displayWidth}x${phone.displayHeight} pressed ${at}")
+                for (id in listOf("layer-skin", "layer-organs", "layer-sheets", "layer-genitals")) said.append(" $id=${phone.findObject(By.res(id))?.visibleBounds}")
+                for ((n, y) in listOf(0.79 to 0.79, 0.655 to 0.655, 0.13 to 0.13)) {
+                    phone.click((phone.displayWidth * 0.704).toInt(), (phone.displayHeight * y).toInt())
+                    Thread.sleep(1200)
+                    shot("ask-raw-${(n * 100).toInt()}")
+                }
+                android.util.Log.i("WALK", said.toString())
+                throw AssertionError(said.toString())
+            }
         }
         // Back takes a sheet at its full height down to half first.
         fun close() {
