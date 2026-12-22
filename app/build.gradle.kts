@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "co.humanome.app"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "co.humanome.app"
