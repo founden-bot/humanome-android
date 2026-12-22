@@ -49,6 +49,8 @@ boot() {
   adb shell settings put secure show_ime_with_hard_keyboard 0
   adb shell settings put global heads_up_notifications_enabled 0
   adb shell svc power stayon true
+  # The emulator's own home screen hangs now and then, and its message would cover the app. The checks read our own hangs from the log.
+  adb shell settings put global hide_error_dialogs 1
   adb shell wm size
 }
 

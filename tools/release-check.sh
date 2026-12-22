@@ -54,5 +54,5 @@ for i in 1 2 3; do adb shell input keyevent HOME; sleep 1; adb shell am start -a
 adb shell settings put global always_finish_activities 0
 adb shell dumpsys window displays | grep -m4 -iE "mCurrentRotation|DisplayCutout\{" | cut -c1-200
 adb shell am force-stop co.humanome.app; adb shell am start -n co.humanome.app/.MainActivity > /dev/null; sleep 6; shot fresh
-adb logcat -d | grep -E -A12 "FATAL EXCEPTION|Fatal signal" | head -40 > "$OUT/release-crash.txt"
+adb logcat -d | grep -E -A12 "FATAL EXCEPTION|Fatal signal|ANR in co.humanome" | head -40 > "$OUT/release-crash.txt"
 [ -s "$OUT/release-crash.txt" ] && { echo "release FAILED: it crashed"; head -6 "$OUT/release-crash.txt"; } || echo "release walked without a crash"

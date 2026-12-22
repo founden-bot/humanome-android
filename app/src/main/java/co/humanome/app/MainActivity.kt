@@ -28,13 +28,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -102,6 +107,9 @@ private fun Root(app: AppModel) {
         if (app.quiz == null) app.stage.show(app.explore.controller)
     }
     val places = remember { places() }
+    val density = LocalDensity.current
+    // Measured: beside a camera cut-out the rail is wider than its own 80 dp.
+    var rail by remember { mutableStateOf(80.dp) }
     BoxWithConstraints(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
         val wide = maxWidth >= 720.dp
         val context = LocalContext.current
@@ -116,12 +124,12 @@ private fun Root(app: AppModel) {
         if (quiz == null) {
             if (wide) {
                 Row(Modifier.fillMaxSize()) {
-                    NavigationRail(Modifier.fillMaxHeight(), containerColor = ink.card) {
+                    NavigationRail(Modifier.fillMaxHeight().onSizeChanged { rail = with(density) { it.width.toDp() } }, containerColor = ink.card) {
                         for (p in places) {
                             NavigationRailItem(app.tab == p.tab, { app.tab = p.tab }, { Sign(p.icon, tint = if (app.tab == p.tab) ink.brand else ink.quiet, size = 23.dp) }, Modifier.testTag("tab-${p.tab}"), label = { Text(p.label) })
                         }
                     }
-                    Box(Modifier.weight(1f).fillMaxHeight()) { Screen(app, true, 80.dp) }
+                    Box(Modifier.weight(1f).fillMaxHeight()) { Screen(app, true, rail) }
                 }
             } else {
                 Scaffold(

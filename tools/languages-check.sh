@@ -42,5 +42,5 @@ import json;a=json.load(open('app/src/main/assets/atlas.json'));print(json.load(
   shot quiz-levels; tap level-describe && sleep 3 && shot describe; tap close-quiz
 done
 adb shell cmd locale set-app-locales co.humanome.app --user 0 --locales ""
-adb logcat -d | grep -E -A12 "FATAL EXCEPTION|Fatal signal" | head -40 > "$OUT/languages-crash.txt"
+adb logcat -d | grep -E -A12 "FATAL EXCEPTION|Fatal signal|ANR in co.humanome" | head -40 > "$OUT/languages-crash.txt"
 [ -s "$OUT/languages-crash.txt" ] && { echo "languages FAILED: it crashed"; head -6 "$OUT/languages-crash.txt"; } || echo "languages walked without a crash"
