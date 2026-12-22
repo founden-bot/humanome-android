@@ -43,5 +43,5 @@ adb shell input keyevent HOME; sleep 2; adb shell am start -n co.humanome.app/.M
 adb shell cmd uimode night no > /dev/null; sleep 2
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 5; shot turned
 adb shell settings put system user_rotation 0; sleep 2
-adb logcat -d | grep -E "FATAL|AndroidRuntime" | head -20 > "$OUT/release-crash.txt"
+adb logcat -d | grep -E -A12 "FATAL EXCEPTION|Fatal signal" | head -40 > "$OUT/release-crash.txt"
 [ -s "$OUT/release-crash.txt" ] && { echo "release FAILED: it crashed"; head -6 "$OUT/release-crash.txt"; } || echo "release walked without a crash"
