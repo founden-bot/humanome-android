@@ -40,6 +40,7 @@ import json;a=json.load(open('app/src/main/assets/atlas.json'));print(json.load(
   tap tab-Practice; tap search-field; adb shell input text "$(python3 -c "import sys,unicodedata as u;print(u.normalize('NFD',sys.argv[1]).encode('ascii','ignore').decode().split()[-1])" "$title")"; sleep 1; shot quiz-search
   tap set-heart
   shot quiz-levels; tap level-describe && sleep 3 && shot describe; tap close-quiz
+  sh /tmp/send.sh part
 done
 adb shell cmd locale set-app-locales co.humanome.app --user 0 --locales ""
 adb logcat -d | grep -E -A12 "FATAL EXCEPTION|Fatal signal|ANR in co.humanome" | head -40 > "$OUT/languages-crash.txt"
