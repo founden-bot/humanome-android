@@ -1,0 +1,66 @@
+#!/bin/bash
+# What each lane does with a commit. $1 is the folder whose files are sent back.
+OUT=$1
+SDK=${ANDROID_HOME:-/usr/local/lib/android/sdk}
+export PATH="$SDK/platform-tools:$SDK/emulator:$SDK/cmdline-tools/latest/bin:$PATH"
+
+errors() { grep -E "^e: |error:|FAILED|What went wrong|^\* |> .*(not|fail)|Exception" "$1" | head -80; }
+
+build() {
+  gradle -q :app:assembleDebug > "$OUT/debug.log" 2>&1 || { errors "$OUT/debug.log" > "$OUT/errors.txt"; tail -60 "$OUT/debug.log" >> "$OUT/errors.txt"; return 1; }
+  sh /tmp/send.sh part
+  gradle -q :app:testDebugUnitTest > "$OUT/tests.log" 2>&1; echo "unit tests: exit $?"
+  gradle -q :app:bundleRelease :app:lintRelease > "$OUT/release.log" 2>&1; echo "release: exit $?"
+  cp app/build/reports/lint-results-release.txt "$OUT/lint.txt" 2>/dev/null || gradle -q :app:lintRelease > /dev/null 2>&1
+  cp app/build/outputs/bundle/release/app-release.aab "$OUT/" && ls -la "$OUT/app-release.aab"
+  cp -r app/build/reports/lint-results-release.* "$OUT/" 2>/dev/null
+  python3 - <<'P'
+import glob, xml.etree.ElementTree as E
+for f in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
+    s = E.parse(f).getroot(); print(s.get("name"), "tests", s.get("tests"), "failures", s.get("failures"), "errors", s.get("errors"))
+    for c in s.iter("testcase"):
+        for x in c.findall("failure"): print("  FAILED", c.get("name"), x.get("message"))
+P
+}
+
+boot() {
+  adb get-state > /dev/null 2>&1 && return 0
+  yes | sdkmanager "emulator" "platform-tools" "system-images;android-36;google_apis;x86_64" > /tmp/sdk.log 2>&1
+  avdmanager list device -c | grep -E "^pixel_(9|8|tablet)" | tr '\n' ' '
+  echo no | avdmanager create avd -f -n test -k "system-images;android-36;google_apis;x86_64" -d "$1"
+  printf 'hw.keyboard=yes\nhw.ramSize=4096\nhw.gpu.enabled=yes\n' >> ~/.android/avd/test.avd/config.ini
+  nohup emulator -avd test -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none > /tmp/emulator.log 2>&1 &
+  adb wait-for-device
+  for i in $(seq 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+  adb shell settings put system screen_off_timeout 1800000
+  adb shell settings put secure show_ime_with_hard_keyboard 0
+  adb shell settings put global heads_up_notifications_enabled 0
+  adb shell svc power stayon true
+  adb shell wm size
+}
+
+walk() {
+  boot "$1" &
+  gradle -q :app:assembleDebug :app:assembleDebugAndroidTest > "$OUT/debug.log" 2>&1; built=$?
+  wait
+  [ $built = 0 ] || { errors "$OUT/debug.log" > "$OUT/errors.txt"; tail -60 "$OUT/debug.log" >> "$OUT/errors.txt"; return 1; }
+  adb uninstall co.humanome.app > /dev/null 2>&1
+  adb install -r -g app/build/outputs/apk/debug/app-debug.apk && adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+  adb shell settings put global sysui_demo_allowed 1
+  demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+  demo enter; demo clock -e hhmm 0941; demo battery -e level 100 -e plugged false; demo network -e wifi show -e level 4 -e fully true; demo network -e mobile hide; demo notifications -e visible false
+  adb logcat -c
+  for t in ${TESTS:-a_bodyAndPart b_layers c_quiz d_findIt e_library f_proAndYou g_tutor}; do
+    adb shell am instrument -w -e class "co.humanome.app.WalkTest#$t" co.humanome.app.test/androidx.test.runner.AndroidJUnitRunner > "$OUT/$t.txt" 2>&1
+    grep -q "^OK" "$OUT/$t.txt" && echo "$t passed" || { echo "$t FAILED"; grep -m3 -E "Error|Exception" "$OUT/$t.txt"; }
+    rm -rf "$OUT/shots"; adb pull -q /sdcard/Android/data/co.humanome.app/files/shots "$OUT/shots" > /dev/null 2>&1
+    sh /tmp/send.sh part
+  done
+  adb logcat -d | grep -E "AndroidRuntime|Body  |FATAL|co.humanome.app.*(E|F) " | tail -80 > "$OUT/logcat.txt"
+}
+
+case "$LANE" in
+  build) build ;;
+  phone) walk pixel_8 ;;
+  tablet) walk pixel_tablet ;;
+esac

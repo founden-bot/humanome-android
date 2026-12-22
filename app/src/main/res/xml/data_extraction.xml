@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Study history moves to a new phone. A sign-in does not. -->
+<data-extraction-rules>
+    <cloud-backup><exclude domain="sharedpref" path="site.xml" /></cloud-backup>
+    <device-transfer><exclude domain="sharedpref" path="site.xml" /></device-transfer>
+</data-extraction-rules>
