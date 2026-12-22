@@ -1,9 +1,7 @@
 package co.humanome.app.ui
 
-import kotlinx.coroutines.delay
-import co.humanome.app.quiz.Rating
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -53,11 +51,14 @@ import co.humanome.app.AppModel
 import co.humanome.app.ProReason
 import co.humanome.app.R
 import co.humanome.app.body.Cover
+import co.humanome.app.data.tr
 import co.humanome.app.quiz.QuizBuilder
 import co.humanome.app.quiz.QuizLaunch
 import co.humanome.app.quiz.QuizLevel
 import co.humanome.app.quiz.QuizRound
 import co.humanome.app.quiz.QuizRound.Phase
+import co.humanome.app.quiz.Rating
+import kotlinx.coroutines.delay
 
 /** A round on the 3D body, from its first question to its score. */
 @Composable
@@ -102,11 +103,11 @@ private fun Header(app: AppModel, round: QuizRound, modifier: Modifier) = Row(
     modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp),
     horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
 ) {
-    FloatingButton("Close quiz", R.drawable.ic_close, "close-quiz") { app.endQuiz() }
+    FloatingButton(tr("Close quiz"), R.drawable.ic_close, "close-quiz") { app.endQuiz() }
     Column(Modifier.weight(1f).floating(RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row {
             Text(round.launch.title, Modifier.weight(1f), style = type.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${round.index + 1} of ${round.questions.size}", color = ink.quiet, style = type.bodyMedium)
+            Text(tr("{0} of {1}", round.index + 1, round.questions.size), color = ink.quiet, style = type.bodyMedium)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             for (i in round.questions.indices) {
@@ -124,21 +125,21 @@ private fun Question(app: AppModel, round: QuizRound, wide: Boolean) {
         val phase = round.phase
         if (phase is Phase.Answered) {
             Row {
-                Sign(if (phase.right) R.drawable.ic_ok else R.drawable.ic_wrong, tint = if (phase.right) ink.right else ink.wrong, size = 27.dp, label = if (phase.right) "Right" else "Not quite")
+                Sign(if (phase.right) R.drawable.ic_ok else R.drawable.ic_wrong, tint = if (phase.right) ink.right else ink.wrong, size = 27.dp, label = if (phase.right) tr("Right") else tr("Not quite"))
                 Column(Modifier.padding(start = 12.dp)) {
                     Text(s.n, Modifier.testTag("verdict"), style = type.titleLarge, fontWeight = FontWeight.SemiBold)
                     s.e?.let { Text(it, color = ink.quiet, style = type.bodyMedium) }
-                    phase.said?.let { Text("You chose $it", color = ink.quiet, style = type.bodyMedium) }
+                    phase.said?.let { Text(tr("You chose {0}", it), color = ink.quiet, style = type.bodyMedium) }
                 }
             }
             s.f?.let { Text(it, style = type.bodyMedium, maxLines = if (wide) Int.MAX_VALUE else 5, overflow = TextOverflow.Ellipsis) }
-            MainButton(if (round.index + 1 == round.questions.size) "See your score" else "Next", Modifier.testTag("next")) { round.next() }
+            MainButton(if (round.index + 1 == round.questions.size) tr("See your score") else tr("Next"), Modifier.testTag("next")) { round.next() }
             return@Column
         }
         when (round.launch.level) {
-            QuizLevel.Name -> Text(if (s.pin == null) "What is lit?" else "What does the pin mark?", style = type.titleLarge, fontWeight = FontWeight.SemiBold)
+            QuizLevel.Name -> Text(if (s.pin == null) tr("What is lit?") else tr("What does the pin mark?"), style = type.titleLarge, fontWeight = FontWeight.SemiBold)
             QuizLevel.Find -> Column {
-                Text("Find", color = ink.quiet, style = type.bodyMedium)
+                Text(tr("Find"), color = ink.quiet, style = type.bodyMedium)
                 Text(s.n, style = type.headlineSmall, fontWeight = FontWeight.SemiBold)
             }
             QuizLevel.Describe -> Text(
@@ -151,13 +152,13 @@ private fun Question(app: AppModel, round: QuizRound, wide: Boolean) {
         if (round.launch.level == QuizLevel.Find) {
             if (phase is Phase.Aimed) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    QuietButton("Hide it", Modifier.weight(1f)) { round.hideAimed() }
-                    MainButton("Choose this", Modifier.weight(1f).testTag("choose")) { round.chooseAimed() }
+                    QuietButton(tr("Hide it"), Modifier.weight(1f)) { round.hideAimed() }
+                    MainButton(tr("Choose this"), Modifier.weight(1f).testTag("choose")) { round.chooseAimed() }
                 }
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Tap it on the body. Drag to turn, pinch to zoom.", Modifier.weight(1f).padding(end = 10.dp), color = ink.quiet, style = type.bodyMedium)
-                    QuietButton("Show me", Modifier.testTag("show-me"), enabled = round.ready) { round.giveUp() }
+                    Text(tr("Tap it on the body. Drag to turn, pinch to zoom."), Modifier.weight(1f).padding(end = 10.dp), color = ink.quiet, style = type.bodyMedium)
+                    QuietButton(tr("Show me"), Modifier.testTag("show-me"), enabled = round.ready) { round.giveUp() }
                 }
             }
         } else {
@@ -192,21 +193,21 @@ private fun ScoreScreen(app: AppModel, round: QuizRound) = Page {
             Modifier.widthIn(max = 560.dp).verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(Modifier.align(Alignment.End)) { FloatingButton("Close", R.drawable.ic_close, "close-score") { app.endQuiz() } }
+            Box(Modifier.align(Alignment.End)) { FloatingButton(tr("Close"), R.drawable.ic_close, "close-score") { app.endQuiz() } }
             Ring(share, 136.dp, 11.dp, if (share >= 0.7) ink.right else ink.brand) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("${round.rightCount}", Modifier.testTag("score"), style = type.displayMedium, fontWeight = FontWeight.SemiBold)
-                    Text("of $total", color = ink.quiet, style = type.bodyMedium)
+                    Text(tr("of {0}", total), color = ink.quiet, style = type.bodyMedium)
                 }
             }
             Text(round.launch.title, style = type.headlineSmall, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
             val missed = round.missed
-            Text(if (missed.isEmpty()) "Every one right." else if (missed.size == 1) "One to look at again." else "${missed.size} to look at again.", color = ink.quiet, style = type.bodyLarge)
+            Text(if (missed.isEmpty()) tr("Every one right.") else if (missed.size == 1) tr("One to look at again.") else tr("{0} to look at again.", missed.size), color = ink.quiet, style = type.bodyLarge)
             if (set != null && round.launch.sample && !app.pro.isOn) {
                 Card(padding = 18.dp) {
-                    Text("That was $total of ${builder.size(set, round.launch.level)} structures", style = type.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text("Pro opens the whole quiz, and all ${atlas.sets.size} quizzes at every level.", Modifier.padding(top = 4.dp, bottom = 14.dp), color = ink.quiet, style = type.bodyMedium)
-                    MainButton("See Pro", Modifier.testTag("see-pro")) {
+                    Text(tr("That was {0} of {1} structures", total, builder.size(set, round.launch.level)), style = type.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(tr("Pro opens the whole quiz, and all {0} quizzes at every level.", atlas.sets.size), Modifier.padding(top = 4.dp, bottom = 14.dp), color = ink.quiet, style = type.bodyMedium)
+                    MainButton(tr("See Pro"), Modifier.testTag("see-pro")) {
                         app.proPage = when (round.launch.level) {
                             QuizLevel.Name -> ProReason.Quizzes
                             QuizLevel.Find -> ProReason.Find
@@ -215,15 +216,15 @@ private fun ScoreScreen(app: AppModel, round: QuizRound) = Page {
                     }
                 }
             } else if (set != null) {
-                MainButton("Another round") { app.play(QuizLaunch(set, round.launch.level, sample = false)) }
+                MainButton(tr("Another round")) { app.play(QuizLaunch(set, round.launch.level, sample = false)) }
                 val next = builder.levels(set).firstOrNull { it != round.launch.level && app.log.best(set.id, it) == null }
                 val label = atlas.levels.firstOrNull { it.id == next?.id }?.label
-                if (next != null && label != null) QuietButton("Try $label", Modifier.fillMaxWidth()) { app.practise(set, next) }
+                if (next != null && label != null) QuietButton(tr("Try {0}", label), Modifier.fillMaxWidth()) { app.practise(set, next) }
             } else {
-                MainButton("Done") { app.endQuiz() }
+                MainButton(tr("Done")) { app.endQuiz() }
             }
             if (missed.isNotEmpty()) Column(Modifier.fillMaxWidth()) {
-                Text("Look at these again", Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp), style = type.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(tr("Look at these again"), Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp), style = type.titleMedium, fontWeight = FontWeight.SemiBold)
                 Card(padding = 0.dp) {
                     missed.forEachIndexed { n, i ->
                         val s = atlas.structures[i]

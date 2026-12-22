@@ -12,8 +12,8 @@ android {
         applicationId = "co.humanome.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -31,6 +31,8 @@ android {
     }
     // The body is mapped straight from the package into the graphics memory, which needs it stored as it is.
     androidResources { noCompress += "hmb" }
+    // Every language comes with the app, so one chosen for it in the device's settings is there at once.
+    bundle { language { enableSplit = false } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

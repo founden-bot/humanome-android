@@ -60,8 +60,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -69,13 +67,16 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -85,7 +86,10 @@ import androidx.compose.ui.unit.dp
 import co.humanome.app.AppModel
 import co.humanome.app.R
 import co.humanome.app.body.Cover
+import co.humanome.app.data.Atlas
 import co.humanome.app.data.Site
+import co.humanome.app.data.Words
+import co.humanome.app.data.tr
 import co.humanome.app.quiz.QuizLevel
 import kotlin.math.roundToInt
 
@@ -154,7 +158,7 @@ fun ExploreScreen(app: AppModel, wide: Boolean, bar: Dp) {
                         IconButton({
                             explore.clear()
                             explore.home()
-                        }) { Sign(R.drawable.ic_close, size = 18.dp, label = "Stop highlighting") }
+                        }) { Sign(R.drawable.ic_close, size = 18.dp, label = tr("Stop highlighting")) }
                     }
                 }
                 Box(Modifier.fillMaxWidth().floating(RoundedCornerShape(26.dp))) { AskBar(app) { typing = it } }
@@ -170,25 +174,23 @@ private fun BoxScope.Controls(app: AppModel, onHeight: (Int) -> Unit, search: ()
     val explore = app.explore
     Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
-            Modifier.weight(1f, fill = false).widthIn(max = 460.dp).fillMaxWidth().testTag("search").onSizeChanged { onHeight(it.height * 2) }.height(48.dp).floating(CircleShape).clickable(onClickLabel = "Search the body", onClick = search).padding(horizontal = 16.dp),
+            Modifier.weight(1f, fill = false).widthIn(max = 460.dp).fillMaxWidth().testTag("search").onSizeChanged { onHeight(it.height * 2) }.height(48.dp).floating(CircleShape).clickable(onClickLabel = tr("Search the body"), onClick = search).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Sign(R.drawable.ic_search, tint = ink.quiet)
-            Text("Search ${count(app.atlas.parts.size)} parts", Modifier.padding(start = 10.dp), color = ink.quiet, style = type.bodyLarge, maxLines = 1)
+            Text(tr("Search {0} parts", count(app.atlas.parts.size)), Modifier.padding(start = 10.dp), color = ink.quiet, style = type.bodyLarge, maxLines = 1)
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            FloatingButton("Layers", R.drawable.ic_layers, "layers", layers)
+            FloatingButton(tr("Layers"), R.drawable.ic_layers, "layers", layers)
             AnimatedVisibility(explore.moved, enter = fadeIn() + scaleIn(initialScale = 0.85f), exit = fadeOut() + scaleOut(targetScale = 0.85f)) {
-                FloatingButton("Back to the whole body", R.drawable.ic_home, "home") { explore.home() }
+                FloatingButton(tr("Back to the whole body"), R.drawable.ic_home, "home") { explore.home() }
             }
             AnimatedVisibility(explore.hidden.isNotEmpty(), enter = fadeIn() + scaleIn(initialScale = 0.85f), exit = fadeOut() + scaleOut(targetScale = 0.85f)) {
-                FloatingButton("Show hidden parts", R.drawable.ic_eye, "unhide") { explore.unhide() }
+                FloatingButton(tr("Show hidden parts"), R.drawable.ic_eye, "unhide") { explore.unhide() }
             }
         }
     }
 }
-
-private val side = Regex("\\s*\\((left|right)\\)$")
 
 @Composable
 private fun AskBar(app: AppModel, onTyping: (Boolean) -> Unit) {
@@ -204,9 +206,9 @@ private fun AskBar(app: AppModel, onTyping: (Boolean) -> Unit) {
         app.tutor.send(q, part)
     }
     val hint = if (part != null && !app.tutor.isOpen) {
-        val name = part.l.replace(side, "")
-        "Ask about the " + if (name.length > 22) "part" else name.replaceFirstChar { it.lowercase() }
-    } else if (app.tutor.messages.isEmpty()) "Ask about the body" else "Ask a follow-up"
+        val name = Atlas.unsided(part.l)
+        if (name.length > 22) tr("Ask about this part") else tr("Ask about the {0}", Words.inside(name))
+    } else if (app.tutor.messages.isEmpty()) tr("Ask about the body") else tr("Ask a follow-up")
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f).padding(vertical = 13.dp)) {
             if (question.isEmpty()) Text(hint, color = ink.quiet, style = type.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -217,9 +219,9 @@ private fun AskBar(app: AppModel, onTyping: (Boolean) -> Unit) {
             )
         }
         Box(
-            Modifier.padding(start = 8.dp).testTag("send-question").size(40.dp).alpha(if (ready) 1f else 0.35f).clip(CircleShape).background(ink.fill).clickable(ready, "Send") { send() },
+            Modifier.padding(start = 8.dp).testTag("send-question").size(40.dp).alpha(if (ready) 1f else 0.35f).clip(CircleShape).background(ink.fill).clickable(ready, tr("Send")) { send() },
             contentAlignment = Alignment.Center,
-        ) { Sign(R.drawable.ic_send, tint = Color.White, label = "Send") }
+        ) { Sign(R.drawable.ic_send, tint = Color.White, label = tr("Send")) }
     }
 }
 
@@ -235,10 +237,11 @@ fun PartCard(app: AppModel, index: Int, full: Boolean) {
         Row {
             Column(Modifier.weight(1f)) {
                 Text(part.l, Modifier.testTag("part-title"), style = type.titleLarge, fontWeight = FontWeight.SemiBold)
+                part.latin?.let { Text(it, style = type.bodyMedium, fontStyle = FontStyle.Italic) }
                 Text(listOfNotNull(part.c, app.atlas.system(part.s)?.label).joinToString(" · "), color = ink.quiet, style = type.bodyMedium)
             }
-            Box(Modifier.size(40.dp).clip(CircleShape).background(ink.patch).testTag("close-part").clickable(onClickLabel = "Close") { explore.clear() }, contentAlignment = Alignment.Center) {
-                Sign(R.drawable.ic_close, size = 17.dp, label = "Close")
+            Box(Modifier.size(40.dp).clip(CircleShape).background(ink.patch).testTag("close-part").clickable(onClickLabel = tr("Close")) { explore.clear() }, contentAlignment = Alignment.Center) {
+                Sign(R.drawable.ic_close, size = 17.dp, label = tr("Close"))
             }
         }
         val open = full || more
@@ -249,18 +252,18 @@ fun PartCard(app: AppModel, index: Int, full: Boolean) {
                 Text(label, Modifier.padding(bottom = 6.dp), color = ink.quiet, style = type.bodySmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { for (i in parts) Chip(app.atlas.parts[i].l) { explore.open(i, bring = true) } }
             }
-            if (part.pi != null && part.pl != null) relation(part.pl, listOf(part.pi))
-            if (part.o != null) relation("Other side", listOf(part.o))
-            if (part.ci != null && part.cl != null) relation(part.cl, part.ci.take(if (full) 24 else 4))
-            if (part.u != null && part.h != null) TextLink("Text from Wikipedia, CC BY-SA 4.0", color = ink.quiet) { context.open(Site.HOME + part.h) }
+            part.pl?.let { label -> if (part.pi != null) relation(label, listOf(part.pi)) }
+            if (part.o != null) relation(tr("Other side"), listOf(part.o))
+            part.cl?.let { label -> if (part.ci != null) relation(label, part.ci.take(if (full) 24 else 4)) }
+            if (part.u != null && part.h != null) TextLink(tr("Text from Wikipedia, CC BY-SA 4.0"), color = ink.quiet) { context.open(Site.HOME + part.h) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.weight(1f, fill = false).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Chip(if (explore.focused) "Whole body" else "Focus", if (explore.focused) R.drawable.ic_body else R.drawable.ic_focus) { explore.toggleFocus() }
-                Chip("Hide", R.drawable.ic_eye_off) { explore.hidePart() }
-                app.atlas.quizzes(index, 1).firstOrNull()?.let { quiz -> Chip("Quiz", R.drawable.ic_practice) { app.practise(quiz, QuizLevel.Name) } }
+                Chip(if (explore.focused) tr("Whole body") else tr("Focus"), if (explore.focused) R.drawable.ic_body else R.drawable.ic_focus) { explore.toggleFocus() }
+                Chip(tr("Hide"), R.drawable.ic_eye_off) { explore.hidePart() }
+                app.atlas.quizzes(index, 1).firstOrNull()?.let { quiz -> Chip(tr("Quiz"), R.drawable.ic_practice) { app.practise(quiz, QuizLevel.Name) } }
             }
-            if (!full) Chip(null, if (more) R.drawable.ic_down else R.drawable.ic_up, label = if (more) "Less" else "More") { more = !more }
+            if (!full) Chip(null, if (more) R.drawable.ic_down else R.drawable.ic_up, label = if (more) tr("Less") else tr("More")) { more = !more }
         }
     }
 }
@@ -271,7 +274,7 @@ fun PartCard(app: AppModel, index: Int, full: Boolean) {
 private fun LayersSheet(app: AppModel, close: () -> Unit) {
     val explore = app.explore
     @Composable
-    fun row(label: String, color: Color?, on: Boolean, change: (Boolean) -> Unit) = ListRow({ change(!on) }, Modifier.testTag("layer-$label")) {
+    fun row(id: String, label: String, color: Color?, on: Boolean, change: (Boolean) -> Unit) = ListRow({ change(!on) }, Modifier.testTag("layer-$id")) {
         if (color != null) Dot(color, 16.dp)
         Text(label, Modifier.weight(1f).padding(start = if (color != null) 14.dp else 0.dp), style = type.bodyLarge)
         Switch(on, change, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = ink.fill, uncheckedTrackColor = ink.line, uncheckedBorderColor = ink.line, uncheckedThumbColor = ink.quiet))
@@ -281,13 +284,13 @@ private fun LayersSheet(app: AppModel, close: () -> Unit) {
             Group(null) {
                 app.atlas.systems.forEachIndexed { n, s ->
                     if (n > 0) Line()
-                    row(s.label, Color(s.color), s.id in explore.systems) { explore.set(s.id, it) }
+                    row(s.id, s.label, Color(s.color), s.id in explore.systems) { explore.set(s.id, it) }
                 }
             }
-            Group(null, "The sheets that wrap muscles and organs. Off, so you see what lies under them.") {
-                row("Fascia and membranes", null, explore.sheets) { explore.showSheets(it) }
+            Group(null, tr("The sheets that wrap muscles and organs. Off, so you see what lies under them.")) {
+                row("sheets", tr("Fascia and membranes"), null, explore.sheets) { explore.showSheets(it) }
             }
-            QuietButton("Reset the body", Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            QuietButton(tr("Reset the body"), Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 explore.resetLayers()
                 close()
             }
@@ -304,12 +307,12 @@ private fun SearchSheet(app: AppModel, close: () -> Unit) {
     val found = remember(query) { app.atlas.search(query) }
     val field = remember { FocusRequester() }
     LaunchedEffect(Unit) { field.requestFocus() }
-    Sheet("Search", close) {
+    Sheet(tr("Search"), close) {
         Column {
-            SearchField(query, "Femur, vagus nerve, calf muscle", Modifier.padding(horizontal = 16.dp).focusRequester(field)) { query = it }
+            SearchField(query, tr("Femur, vagus nerve, calf muscle"), Modifier.padding(horizontal = 16.dp).focusRequester(field)) { query = it }
             LazyColumn(Modifier.fillMaxSize()) {
                 if (query.isBlank()) {
-                    title("Start with")
+                    title(tr("Start with"))
                     items(first.filter { it in app.atlas.affects }) { id ->
                         ListRow({
                             close()

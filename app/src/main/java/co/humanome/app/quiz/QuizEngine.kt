@@ -1,6 +1,7 @@
 package co.humanome.app.quiz
 
 import co.humanome.app.data.Atlas
+import co.humanome.app.data.tr
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -8,7 +9,7 @@ enum class QuizLevel(val id: String) { Name("name"), Find("find"), Describe("des
 
 /** One round about to start. `only` holds structures to ask instead of the set's: a review of misses. */
 class QuizLaunch(val set: Atlas.QuizSet?, val level: QuizLevel, val sample: Boolean, val only: List<Int> = emptyList()) {
-    val title: String get() = set?.title ?: "Review your misses"
+    val title: String get() = set?.title ?: tr("Review your misses")
 }
 
 /**
@@ -19,8 +20,6 @@ class QuizQuestion(val structure: Int, val options: List<String>, val answer: In
 
 /** Builds rounds by the site's own rules (src/lib/atlas/quiz.ts): fair wrong answers that never overlap the right one. */
 class QuizBuilder(private val atlas: Atlas) {
-    private val telling: List<Set<String>> by lazy { atlas.structures.map { words(it.n) } }
-
     fun levels(set: Atlas.QuizSet): List<QuizLevel> = QuizLevel.entries.filter { eligible(set, it).size >= MINIMUM }
 
     /** The set's items a level can ask, as positions in the set. */
@@ -98,7 +97,7 @@ class QuizBuilder(private val atlas: Atlas) {
     fun distractors(target: Int, pool: List<Int>, random: Random): List<String> {
         val t = atlas.structures[target]
         val own = t.allParts.toSet()
-        val want = telling[target]
+        val want = atlas.telling[target]
         val candidates = pool.filter { i ->
             val s = atlas.structures[i]
             when {
@@ -108,7 +107,7 @@ class QuizBuilder(private val atlas: Atlas) {
             }
         }.shuffled(random)
         val picked = ArrayList<String>()
-        val near = candidates.map { it to telling[it].count { w -> w in want } }.filter { it.second > 0 }.sortedByDescending { it.second }
+        val near = candidates.map { it to atlas.telling[it].count { w -> w in want } }.filter { it.second > 0 }.sortedByDescending { it.second }
         for ((i, _) in near) if (picked.size < 2 && atlas.structures[i].n !in picked) picked += atlas.structures[i].n
         for (i in candidates) if (picked.size < 3 && atlas.structures[i].n !in picked) picked += atlas.structures[i].n
         return picked

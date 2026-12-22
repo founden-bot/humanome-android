@@ -44,6 +44,7 @@ import co.humanome.app.BuildConfig
 import co.humanome.app.ProReason
 import co.humanome.app.R
 import co.humanome.app.data.Site
+import co.humanome.app.data.tr
 import co.humanome.app.pro.Pro
 import kotlinx.coroutines.launch
 
@@ -62,66 +63,66 @@ fun YouScreen(app: AppModel) {
         Sign(R.drawable.ic_right, tint = ink.quiet, size = 18.dp)
     }
     Column(Modifier.widthIn(max = 760.dp).fillMaxSize().verticalScroll(rememberScrollState())) {
-        TopLine("You", onBack = null)
+        TopLine(tr("You"), onBack = null)
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 20.dp)) {
             Card(padding = 18.dp) {
-                Text(if (pro.isOn) "You have Pro" else "Humanome Pro", style = type.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(if (pro.isOn) tr("You have Pro") else tr("Humanome Pro"), style = type.titleLarge, fontWeight = FontWeight.SemiBold)
                 Text(
-                    if (pro.isOn) pro.status else "Every quiz and level, ${app.atlas.rules.proQuestionsPerDay} tutor questions a day, no limit on parts.",
+                    if (pro.isOn) pro.status else tr("Every quiz and level, {0} tutor questions a day, no limit on parts.", app.atlas.rules.proQuestionsPerDay),
                     Modifier.padding(top = 4.dp, bottom = 14.dp), color = ink.quiet, style = type.bodyMedium,
                 )
-                if (pro.store != null) QuietButton("Manage or cancel", Modifier.fillMaxWidth()) { Pro.manage(context) } else if (!pro.isOn) MainButton("See Pro", Modifier.testTag("see-pro")) { app.proPage = ProReason.Plain }
+                if (pro.store != null) QuietButton(tr("Manage or cancel"), Modifier.fillMaxWidth()) { Pro.manage(context) } else if (!pro.isOn) MainButton(tr("See Pro"), Modifier.testTag("see-pro")) { app.proPage = ProReason.Plain }
             }
         }
-        Group("Humanome account") {
+        Group(tr("Humanome account")) {
             if (app.tutor.signedIn) {
                 ListRow({ app.tutor.signOut() }) {
-                    Text("Signed in", Modifier.weight(1f), style = type.bodyLarge)
-                    Text("Sign out", color = ink.brand, style = type.bodyLarge)
+                    Text(tr("Signed in"), Modifier.weight(1f), style = type.bodyLarge)
+                    Text(tr("Sign out"), color = ink.brand, style = type.bodyLarge)
                 }
             } else {
-                row("Sign in") { app.signIn = true }
+                row(tr("Sign in")) { app.signIn = true }
             }
         }
-        Group("Your data", "Questions go to Humanome and are answered by Claude, an AI model made by Anthropic. Scores and study days stay on this device.") {
+        Group(tr("Your data"), tr("Questions go to Humanome and are answered by Claude, an AI model made by Anthropic. Scores and study days stay on this device.")) {
             ListRow({ app.tutor.agree(!app.tutor.agreed) }) {
-                Text("Tutor questions", Modifier.weight(1f), style = type.bodyLarge)
+                Text(tr("Tutor questions"), Modifier.weight(1f), style = type.bodyLarge)
                 Switch(app.tutor.agreed, { app.tutor.agree(it) }, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = ink.fill, uncheckedTrackColor = ink.line, uncheckedBorderColor = ink.line, uncheckedThumbColor = ink.quiet))
             }
             if (app.log.saved.answered > 0) {
                 Line()
-                row("Erase my study history", ink.wrong) { erasing = true }
+                row(tr("Erase my study history"), ink.wrong) { erasing = true }
             }
         }
-        Group("About") {
-            row("Sources and credits") { sources = true }
+        Group(tr("About")) {
+            row(tr("Sources and credits")) { sources = true }
             Line()
-            row("Help") { context.open(Site.SUPPORT) }
+            row(tr("Help")) { context.open(Site.SUPPORT) }
             Line()
-            row("Privacy policy") { context.open(Site.PRIVACY) }
+            row(tr("Privacy policy")) { context.open(Site.PRIVACY) }
             Line()
-            row("Terms of use") { context.open(Site.TERMS) }
+            row(tr("Terms of use")) { context.open(Site.TERMS) }
             Line()
-            row("Medical disclaimer") { context.open(Site.DISCLAIMER) }
+            row(tr("Medical disclaimer")) { context.open(Site.DISCLAIMER) }
         }
-        Text("Version ${BuildConfig.VERSION_NAME}", Modifier.padding(start = 20.dp, bottom = 24.dp), color = ink.quiet, style = type.bodySmall)
+        Text(tr("Version {0}", BuildConfig.VERSION_NAME), Modifier.padding(start = 20.dp, bottom = 24.dp), color = ink.quiet, style = type.bodySmall)
     }
     if (erasing) AlertDialog(
-        { erasing = false }, containerColor = ink.card, title = { Text("Erase your study history?") },
-        text = { Text("Your scores, misses and study days go from this device. They cannot be brought back.") },
+        { erasing = false }, containerColor = ink.card, title = { Text(tr("Erase your study history?")) },
+        text = { Text(tr("Your scores, misses and study days go from this device. They cannot be brought back.")) },
         confirmButton = {
-            TextLink("Erase", color = ink.wrong) {
+            TextLink(tr("Erase"), color = ink.wrong) {
                 app.log.erase()
                 erasing = false
             }
         },
-        dismissButton = { TextLink("Keep it", color = ink.text) { erasing = false } },
+        dismissButton = { TextLink(tr("Keep it"), color = ink.text) { erasing = false } },
     )
 }
 
 /** Where the body and the words come from, with the licences they carry. */
 @Composable
-private fun SourcesPage(close: () -> Unit) = Sheet("Sources and credits", close) {
+private fun SourcesPage(close: () -> Unit) = Sheet(tr("Sources and credits"), close) {
     val context = LocalContext.current
     Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(top = 8.dp)) {
         @Composable
@@ -132,14 +133,14 @@ private fun SourcesPage(close: () -> Unit) = Sheet("Sources and credits", close)
             }
         }
         source(
-            "The 3D body",
-            "Z-Anatomy, an open atlas of human anatomy (z-anatomy.com), built on BodyParts3D by the Database Center for Life Science in Japan. Used under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Humanome changed its colors, simplified and compressed its geometry and grouped its parts.",
+            tr("The 3D body"),
+            tr("Z-Anatomy, an open atlas of human anatomy (z-anatomy.com), built on BodyParts3D by the Database Center for Life Science in Japan. Used under CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Humanome changed its colors, simplified and compressed its geometry and grouped its parts."),
         )
-        source("Descriptions of parts", "Opening text of English Wikipedia articles, under CC BY-SA 4.0, shortened. Each part links to its page on humanome.co, which names the article.")
-        source("Quizzes and conditions", "Written by Humanome.")
-        source("The tutor", "Answers are written by Claude, an AI model made by Anthropic. They can be wrong.")
+        source(tr("Descriptions of parts"), tr("Opening text of English Wikipedia articles, under CC BY-SA 4.0, shortened. Each part links to its page on humanome.co, which names the article."))
+        source(tr("Quizzes and conditions"), tr("Written by Humanome."))
+        source(tr("The tutor"), tr("Answers are written by Claude, an AI model made by Anthropic. They can be wrong."))
         Text(
-            "Humanome is for learning. It is not a medical device and does not diagnose or treat. For your own health, ask a clinician.",
+            tr("Humanome is for learning. It is not a medical device and does not diagnose or treat. For your own health, ask a clinician."),
             Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp), color = ink.quiet, style = type.bodyMedium,
         )
     }
@@ -164,21 +165,21 @@ fun SignInScreen(app: AppModel) {
             if (problem == null) app.signIn = false
         }
     }
-    Sheet("Sign in", { app.signIn = false }) {
+    Sheet(tr("Sign in"), { app.signIn = false }) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             OutlinedTextField(
-                email, { email = it }, Modifier.fillMaxWidth().testTag("email").semantics { contentType = ContentType.Username }, label = { Text("Email") }, singleLine = true,
+                email, { email = it }, Modifier.fillMaxWidth().testTag("email").semantics { contentType = ContentType.Username }, label = { Text(tr("Email")) }, singleLine = true,
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
             )
             OutlinedTextField(
-                password, { password = it }, Modifier.fillMaxWidth().testTag("password").semantics { contentType = ContentType.Password }, label = { Text("Password") }, singleLine = true,
+                password, { password = it }, Modifier.fillMaxWidth().testTag("password").semantics { contentType = ContentType.Password }, label = { Text(tr("Password")) }, singleLine = true,
                 visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
                 keyboardActions = KeyboardActions(onGo = { go() }),
             )
-            Text(problem ?: "Use the account you have on humanome.co. If it has Pro, Pro opens here too.", color = if (problem != null) ink.wrong else ink.quiet, style = type.bodyMedium)
-            MainButton(if (working) "Signing in" else "Sign in", Modifier.testTag("sign-in"), enabled = ready) { go() }
+            Text(problem ?: tr("Use the account you have on humanome.co. If it has Pro, Pro opens here too."), color = if (problem != null) ink.wrong else ink.quiet, style = type.bodyMedium)
+            MainButton(if (working) tr("Signing in") else tr("Sign in"), Modifier.testTag("sign-in"), enabled = ready) { go() }
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), Arrangement.Center, Alignment.CenterVertically) {
-                TextLink("Forgot your password?") { context.open(Site.FORGOT) }
+                TextLink(tr("Forgot your password?")) { context.open(Site.FORGOT) }
             }
         }
     }

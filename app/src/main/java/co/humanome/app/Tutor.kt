@@ -8,11 +8,12 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import co.humanome.app.data.Atlas
 import co.humanome.app.data.Site
+import co.humanome.app.data.tr
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.IOException
 
 /** The tutor: questions go to Humanome's own service, which answers with text and the organs to light on the body. */
 class Tutor(private val site: Site, private val prefs: SharedPreferences, private val scope: CoroutineScope) {
@@ -72,7 +73,7 @@ class Tutor(private val site: Site, private val prefs: SharedPreferences, privat
             messages += try {
                 ask(question, part)
             } catch (_: IOException) {
-                Message.Failed(question, "No connection. The body and quizzes work offline; the tutor needs the internet.")
+                Message.Failed(question, tr("No connection. The body and quizzes work offline; the tutor needs the internet."))
             }
             thinking = false
         }
@@ -85,12 +86,12 @@ class Tutor(private val site: Site, private val prefs: SharedPreferences, privat
         val a = site.send("POST", "/api/ask", body)
         read(a.json.optJSONObject("credits"))
         if (a.status == 402) {
-            return if (a.json.optBoolean("proCapReached")) Message.Failed(question, "You've reached today's question limit. It starts fresh tomorrow.") else Message.Wall(question)
+            return if (a.json.optBoolean("proCapReached")) Message.Failed(question, tr("You've reached today's question limit. It starts fresh tomorrow.")) else Message.Wall(question)
         }
-        if (a.status == 429) return Message.Failed(question, "That was a lot of questions at once. Give it a minute, then send it again.")
+        if (a.status == 429) return Message.Failed(question, tr("That was a lot of questions at once. Give it a minute, then send it again."))
         val r = a.json.optJSONObject("result")
         val text = r?.optString("answer").orEmpty()
-        if (r == null || text.isEmpty()) return Message.Failed(question, "The tutor couldn't answer just now.")
+        if (r == null || text.isEmpty()) return Message.Failed(question, tr("The tutor couldn't answer just now."))
         val answer = Answer(
             question = question,
             text = text,
@@ -148,15 +149,15 @@ class Tutor(private val site: Site, private val prefs: SharedPreferences, privat
         when (a.status) {
             200 -> {
                 refresh()
-                if (signedIn) null else "Signing in didn't work just now. Please try again."
+                if (signedIn) null else tr("Signing in didn't work just now. Please try again.")
             }
-            401 -> "That email and password don't match an account."
-            403 -> "Confirm your email first, with the link we sent you."
-            429 -> "Too many tries. Wait a minute, then try again."
-            else -> "Signing in didn't work just now. Please try again."
+            401 -> tr("That email and password don't match an account.")
+            403 -> tr("Confirm your email first, with the link we sent you.")
+            429 -> tr("Too many tries. Wait a minute, then try again.")
+            else -> tr("Signing in didn't work just now. Please try again.")
         }
     } catch (_: IOException) {
-        "No connection. Please try again when you're online."
+        tr("No connection. Please try again when you're online.")
     }
 
     fun signOut() {

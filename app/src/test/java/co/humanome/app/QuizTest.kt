@@ -1,6 +1,7 @@
 package co.humanome.app
 
 import co.humanome.app.data.Atlas
+import co.humanome.app.data.Words
 import co.humanome.app.quiz.QuizBuilder
 import co.humanome.app.quiz.QuizLaunch
 import co.humanome.app.quiz.QuizLevel
@@ -99,6 +100,41 @@ class QuizTest {
         assertEquals(0.7, log.best("bones")!!, 0.0001)
         assertEquals(2, log.saved.best["bones|name"]!!.rounds)
     }
+
+    /** Every language the app declares holds every text, and asks fair quizzes in it. */
+    @Test
+    fun everyLanguageIsWhole() {
+        val languages = Regex("android:name=\"(\\w\\w)").findAll(File("src/main/res/xml/languages.xml").readText()).map { it.groupValues[1] }.filter { it != "en" }.toList()
+        assertEquals(6, languages.size)
+        for (language in languages) {
+            assertTrue(language, File("src/main/res/values-$language/strings.xml").readText().contains(">$language<"))
+            val words = Words.parse(File("src/main/assets/text-$language.json").readText())
+            val said = Atlas.parse(File("src/main/assets/atlas.json").readText())
+            val english = said.parts.map { it.t } + said.structures.mapNotNull { it.f } + said.conditions.map { it.t } + said.sets.flatMap { listOf(it.title, it.blurb) } + said.parts.map { it.l } + said.structures.map { it.n }
+            val lost = english.distinct().filter { it !in words.words }
+            assertTrue("$language lacks ${lost.size}: ${lost.take(3)}", lost.isEmpty())
+            for (text in words.words) {
+                assertFalse("$language: ${text.key}", text.value.isBlank())
+                assertEquals("$language: ${text.key}", places(text.key), places(text.value))
+            }
+            said.speak(words)
+            val builder = QuizBuilder(said)
+            for (set in said.sets) for (level in builder.levels(set)) {
+                assertEquals("$language ${set.id}", QuizBuilder(atlas).levels(atlas.sets.first { it.id == set.id }), builder.levels(set))
+                for (q in builder.round(QuizLaunch(set, level, false), random = Random(5))) {
+                    val s = said.structures[q.structure]
+                    if (level == QuizLevel.Find) continue
+                    assertEquals("$language ${set.id} ${q.options}", 4, q.options.toSet().size)
+                    assertEquals(s.n, q.options[q.answer])
+                    if (level == QuizLevel.Describe) assertFalse("$language tells ${s.n}", s.clue.orEmpty().any { it.a == null && it.t.contains(s.n, ignoreCase = true) })
+                }
+            }
+            // Found by its name in English and in Latin as well as in the app's own language.
+            for (query in listOf("femur", "vagus", said.structures.first { it.id == "heart" }.n)) assertTrue("$language $query", said.search(query).isNotEmpty())
+        }
+    }
+
+    private fun places(text: String) = Regex("\\{\\d\\}").findAll(text).map { it.value }.sorted().toList()
 
     private companion object {
         val atlas: Atlas = Atlas.parse(File("src/main/assets/atlas.json").readText())

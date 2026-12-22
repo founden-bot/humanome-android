@@ -35,6 +35,7 @@ import co.humanome.app.AppModel
 import co.humanome.app.ProReason
 import co.humanome.app.R
 import co.humanome.app.data.Site
+import co.humanome.app.data.tr
 import co.humanome.app.pro.Pro
 
 /** What Pro opens, what it costs, and how it ends. */
@@ -48,25 +49,25 @@ fun ProScreen(app: AppModel) {
         pro.note = null
         app.proPage = null
     }
-    Sheet("Humanome Pro", close) {
+    Sheet(tr("Humanome Pro"), close) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text(
                 when (reason) {
-                    ProReason.Parts -> "You've opened ${rules.freeParts} parts in the last ${rules.windowDays} days, which is what the free app holds."
-                    ProReason.Questions -> "You've used your free questions."
-                    ProReason.Find -> "Find it asks you to tap the structure yourself."
-                    ProReason.Describe -> "Describe it gives you the function, and you name the structure."
-                    ProReason.Quizzes -> "The full quiz is part of Pro."
-                    ProReason.Plain -> "For the course, the lab practical and the exam."
+                    ProReason.Parts -> tr("You've opened {0} parts in the last {1} days, which is what the free app holds.", rules.freeParts, rules.windowDays)
+                    ProReason.Questions -> tr("You've used your free questions.")
+                    ProReason.Find -> tr("Find it asks you to tap the structure yourself.")
+                    ProReason.Describe -> tr("Describe it gives you the function, and you name the structure.")
+                    ProReason.Quizzes -> tr("The full quiz is part of Pro.")
+                    ProReason.Plain -> tr("For the course, the lab practical and the exam.")
                 },
                 color = ink.quiet, style = type.bodyLarge,
             )
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (gain in listOf(
-                    "All ${app.atlas.sets.size} quizzes, ${count(rules.quizStructures)} structures",
-                    "Find it and Describe it, like a real lab practical",
-                    "Up to ${rules.proQuestionsPerDay} tutor questions a day",
-                    "Every part of the body, with no monthly limit",
+                    tr("All {0} quizzes, {1} structures", app.atlas.sets.size, count(rules.quizStructures)),
+                    tr("Find it and Describe it, like a real lab practical"),
+                    tr("Up to {0} tutor questions a day", rules.proQuestionsPerDay),
+                    tr("Every part of the body, with no monthly limit"),
                 )) Row {
                     Sign(R.drawable.ic_check, Modifier.padding(top = 2.dp), ink.brand)
                     Text(gain, Modifier.padding(start = 12.dp), style = type.bodyLarge)
@@ -74,23 +75,23 @@ fun ProScreen(app: AppModel) {
             }
             if (pro.isOn) {
                 Card(padding = 18.dp) {
-                    Text("You have Pro", style = type.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(tr("You have Pro"), style = type.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(pro.status, Modifier.padding(top = 4.dp, bottom = 14.dp), color = ink.quiet, style = type.bodyMedium)
-                    if (pro.store != null) QuietButton("Manage or cancel", Modifier.fillMaxWidth().padding(bottom = 10.dp)) { Pro.manage(context) }
-                    MainButton("Start studying", onClick = close)
+                    if (pro.store != null) QuietButton(tr("Manage or cancel"), Modifier.fillMaxWidth().padding(bottom = 10.dp)) { Pro.manage(context) }
+                    MainButton(tr("Start studying"), onClick = close)
                 }
             } else {
                 Plans(app)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    if (!app.tutor.signedIn) TextLink("I have Pro on humanome.co", Modifier.testTag("pro-sign-in")) {
+                    if (!app.tutor.signedIn) TextLink(tr("I have Pro on humanome.co"), Modifier.testTag("pro-sign-in")) {
                         close()
                         app.signIn = true
                     }
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                TextLink("Terms of use", color = ink.quiet) { context.open(Site.TERMS) }
-                TextLink("Privacy policy", color = ink.quiet) { context.open(Site.PRIVACY) }
+                TextLink(tr("Terms of use"), color = ink.quiet) { context.open(Site.TERMS) }
+                TextLink(tr("Privacy policy"), color = ink.quiet) { context.open(Site.PRIVACY) }
             }
         }
     }
@@ -106,23 +107,23 @@ private fun Plans(app: AppModel) {
     if (year == null || month == null) {
         if (!pro.loadFailed) return Box(Modifier.fillMaxWidth().heightIn(min = 150.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ink.brand) }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Google Play didn't answer. Check your connection and try again.", style = type.bodyMedium)
-            QuietButton("Try again", Modifier.fillMaxWidth()) { pro.load() }
+            Text(tr("Google Play didn't answer. Check your connection and try again."), style = type.bodyMedium)
+            QuietButton(tr("Try again"), Modifier.fillMaxWidth()) { pro.load() }
         }
         return
     }
     val saves = ((1 - year.micros.toDouble() / (month.micros * 12)) * 100).toInt()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        PlanRow("Yearly", "${year.price} a year", "${year.perMonth} a month, billed once a year", if (saves >= 5) "Save $saves%" else null, chosen == Pro.Plan.Yearly) { chosen = Pro.Plan.Yearly }
-        PlanRow("Monthly", "${month.price} a month", null, null, chosen == Pro.Plan.Monthly) { chosen = Pro.Plan.Monthly }
+        PlanRow(tr("Yearly"), tr("{0} a year", year.price), tr("{0} a month, billed once a year", year.perMonth), if (saves >= 5) tr("Save {0}%", saves) else null, chosen == Pro.Plan.Yearly) { chosen = Pro.Plan.Yearly }
+        PlanRow(tr("Monthly"), tr("{0} a month", month.price), null, null, chosen == Pro.Plan.Monthly) { chosen = Pro.Plan.Monthly }
     }
     val offer = if (chosen == Pro.Plan.Yearly) year else month
-    MainButton(if (pro.buying) "Opening Google Play" else "Subscribe for ${offer.price} a ${if (offer === year) "year" else "month"}", Modifier.testTag("subscribe"), enabled = !pro.buying) {
+    MainButton(if (pro.buying) tr("Opening Google Play") else tr("Subscribe for {0}", if (offer === year) tr("{0} a year", offer.price) else tr("{0} a month", offer.price)), Modifier.testTag("subscribe"), enabled = !pro.buying) {
         if (screen != null) pro.buy(offer, screen)
     }
     pro.note?.let { Text(it, Modifier.fillMaxWidth(), style = type.bodyMedium, textAlign = TextAlign.Center) }
     Text(
-        "Renews automatically at the same price until you cancel. Cancel any time in Google Play, under Subscriptions.",
+        tr("Renews automatically at the same price until you cancel. Cancel any time in Google Play, under Subscriptions."),
         Modifier.fillMaxWidth(), color = ink.quiet, style = type.bodySmall, textAlign = TextAlign.Center,
     )
 }

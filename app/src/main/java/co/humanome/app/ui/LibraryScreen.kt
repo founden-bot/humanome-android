@@ -27,6 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import co.humanome.app.AppModel
 import co.humanome.app.data.Atlas
+import co.humanome.app.data.Words
+import co.humanome.app.data.tr
 
 /** The reference: every part by system, and the conditions the body can show. */
 @Composable
@@ -42,17 +44,17 @@ fun LibraryScreen(app: AppModel) {
     @Composable
     fun row(c: Atlas.Condition) = ListRow({ condition = c.id }, Modifier.background(ink.card).testTag("condition-${c.id}")) { Text(c.n, style = type.bodyLarge) }
     Column(Modifier.widthIn(max = 760.dp)) {
-        TopLine("Library", onBack = null)
-        SearchField(query, "Parts and conditions", Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp)) { query = it }
+        TopLine(tr("Library"), onBack = null)
+        SearchField(query, tr("Parts and conditions"), Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp)) { query = it }
         LazyColumn(Modifier.fillMaxSize(), list) {
             if (query.isBlank()) {
-                title("Body systems")
+                title(tr("Body systems"))
                 items(atlas.systems) { s ->
                     ListRow({ system = s.id }, Modifier.background(ink.card).testTag("system-${s.id}")) {
                         Dot(Color(s.color), 16.dp)
                         Column(Modifier.padding(start = 14.dp)) {
                             Text(s.label, style = type.bodyLarge)
-                            Text("${atlas.parts.count { it.s == s.id }} parts", color = ink.quiet, style = type.bodyMedium)
+                            Text(tr("{0} parts", atlas.parts.count { it.s == s.id }), color = ink.quiet, style = type.bodyMedium)
                         }
                     }
                 }
@@ -97,12 +99,12 @@ private fun ConditionPage(app: AppModel, c: Atlas.Condition, close: () -> Unit) 
     Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         c.m?.let { Text(it, color = ink.quiet, style = type.bodyMedium) }
         Text(c.t, style = type.bodyLarge)
-        MainButton("See it on the body", Modifier.testTag("see-condition")) { app.show(c) }
-        QuietButton("Ask about it", Modifier.fillMaxWidth()) { app.ask("What happens in the body with ${c.n.lowercase()}?") }
+        MainButton(tr("See it on the body"), Modifier.testTag("see-condition")) { app.show(c) }
+        QuietButton(tr("Ask about it"), Modifier.fillMaxWidth()) { app.ask(tr("What happens in the body with {0}?", Words.inside(c.n))) }
         if (!c.g.isNullOrEmpty()) Card {
-            Text("Common signs", Modifier.padding(bottom = 6.dp), style = type.titleMedium, fontWeight = FontWeight.SemiBold)
-            for (sign in c.g) Text(sign, Modifier.padding(vertical = 4.dp), style = type.bodyMedium)
+            Text(tr("Common signs"), Modifier.padding(bottom = 6.dp), style = type.titleMedium, fontWeight = FontWeight.SemiBold)
+            for (sign in c.g.orEmpty()) Text(sign, Modifier.padding(vertical = 4.dp), style = type.bodyMedium)
         }
-        Text("For learning only. This is not medical advice; for your own health, ask a clinician.", color = ink.quiet, style = type.bodySmall)
+        Text(tr("For learning only. This is not medical advice; for your own health, ask a clinician."), color = ink.quiet, style = type.bodySmall)
     }
 }

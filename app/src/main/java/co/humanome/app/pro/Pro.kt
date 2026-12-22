@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import co.humanome.app.data.Site
+import co.humanome.app.data.tr
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClient.BillingResponseCode
@@ -20,12 +21,12 @@ import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import org.json.JSONObject
 import java.io.IOException
 import java.text.NumberFormat
 import java.util.Currency
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 /** Humanome Pro: bought here through Google Play, or held by an account that has it on humanome.co. */
 class Pro(context: Context, private val site: Site, private val scope: CoroutineScope) {
@@ -88,6 +89,8 @@ class Pro(context: Context, private val site: Site, private val scope: Coroutine
         })
     }
 
+    fun close() = client.endConnection()
+
     fun load() {
         loadFailed = false
         val product = QueryProductDetailsParams.Product.newBuilder().setProductId(PRODUCT).setProductType(ProductType.SUBS).build()
@@ -147,37 +150,36 @@ class Pro(context: Context, private val site: Site, private val scope: Coroutine
         val item = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(offer.product).setOfferToken(offer.token).build()
         val opened = client.launchBillingFlow(screen, BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(item)).build())
         buying = opened.responseCode == BillingResponseCode.OK
-        if (!buying) note = FAILED
+        if (!buying) note = failed()
     }
+
+    private fun failed() = tr("The purchase didn't go through, and you were not charged. Please try again.")
 
     private fun answered(result: BillingResult, bought: List<Purchase>) {
         buying = false
         when (result.responseCode) {
             BillingResponseCode.OK ->
-                if (bought.any { it.purchaseState == Purchase.PurchaseState.PENDING }) note = "Waiting for the payment. Pro opens as soon as it goes through." else take(bought)
+                if (bought.any { it.purchaseState == Purchase.PurchaseState.PENDING }) note = tr("Waiting for the payment. Pro opens as soon as it goes through.") else take(bought)
             BillingResponseCode.USER_CANCELED -> Unit
             BillingResponseCode.ITEM_ALREADY_OWNED -> refresh()
-            else -> note = FAILED
+            else -> note = failed()
         }
     }
 
     /** One line on the plan held. */
     val status: String
         get() {
-            val held = store ?: return if (web) "Through your Humanome account." else ""
+            val held = store ?: return if (web) tr("Through your Humanome account.") else ""
             val plan = when (storePlan) {
-                Plan.Yearly -> "Yearly, "
-                Plan.Monthly -> "Monthly, "
-                null -> ""
+                Plan.Yearly -> tr("Yearly")
+                Plan.Monthly -> tr("Monthly")
+                null -> tr("Pro")
             }
-            val line = plan + if (held.isAutoRenewing) "renews through Google Play." else "canceled. It stays open until the paid time ends."
-            return line.replaceFirstChar { it.uppercase() }
+            return if (held.isAutoRenewing) tr("{0}. Renews through Google Play.", plan) else tr("{0}. Canceled. It stays open until the paid time ends.", plan)
         }
 
     companion object {
         const val PRODUCT = "pro"
-        private const val FAILED = "The purchase didn't go through, and you were not charged. Please try again."
-
         fun manage(context: Context) = context.startActivity(
             Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/account/subscriptions?sku=$PRODUCT&package=${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )

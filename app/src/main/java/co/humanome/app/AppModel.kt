@@ -3,6 +3,7 @@ package co.humanome.app
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,6 +13,7 @@ import co.humanome.app.body.BodyLibrary
 import co.humanome.app.body.BodyStage
 import co.humanome.app.data.Atlas
 import co.humanome.app.data.Site
+import co.humanome.app.data.Words
 import co.humanome.app.pro.Pro
 import co.humanome.app.quiz.QuizLaunch
 import co.humanome.app.quiz.QuizLevel
@@ -30,11 +32,32 @@ class Humanome : Application() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
+    private var language = ""
+
     override fun onCreate() {
         super.onCreate()
+        open()
+    }
+
+    /** The app's language can be changed in the device's settings while the app is still in memory. */
+    override fun onConfigurationChanged(now: Configuration) {
+        super.onConfigurationChanged(now)
+        open()
+    }
+
+    private fun open() {
+        // Android picks the app's best language for this person's settings, as it does for any resource.
+        val now = getString(R.string.language)
+        if (now == language) return
+        language = now
+        model?.pro?.close()
+        model = null
         scope.launch {
-            val atlas = withContext(Dispatchers.IO) { Atlas.load(assets) }
-            model = AppModel(this@Humanome, atlas, scope)
+            val atlas = withContext(Dispatchers.IO) {
+                Words.current = Words.load(assets, now)
+                Atlas.load(assets)
+            }
+            if (language == now) model = AppModel(this@Humanome, atlas, scope)
         }
     }
 }

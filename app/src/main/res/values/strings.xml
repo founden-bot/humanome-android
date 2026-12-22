@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Humanome</string>
+    <string name="app_name" translatable="false">Humanome</string>
+    <!-- The language of the app's words, assets/text-*.json: Android picks it by the person's settings. -->
+    <string name="language">en</string>
 </resources>

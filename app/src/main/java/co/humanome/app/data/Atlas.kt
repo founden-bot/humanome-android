@@ -1,6 +1,7 @@
 package co.humanome.app.data
 
 import android.content.res.AssetManager
+import co.humanome.app.quiz.QuizBuilder
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.Json
@@ -23,7 +24,7 @@ class Atlas(
     val rules: Rules,
 ) {
     @Serializable
-    data class BodySystem(val id: String, val label: String, val blurb: String, val swatch: String, val on: Boolean) {
+    data class BodySystem(val id: String, var label: String, var blurb: String, val swatch: String, val on: Boolean) {
         val color: Int get() = 0xFF000000.toInt() or (swatch.removePrefix("#").toIntOrNull(16) ?: 0x888888)
     }
 
@@ -31,26 +32,30 @@ class Atlas(
     @Serializable
     class Part(
         val k: String,
-        val l: String,
+        var l: String,
         val s: String,
-        val c: String? = null,
-        val t: String,
+        var c: String? = null,
+        var t: String,
         val u: String? = null,
-        val w: String? = null,
+        var w: String? = null,
         val o: Int? = null,
-        val pl: String? = null,
+        var pl: String? = null,
         val pi: Int? = null,
-        val cl: String? = null,
+        var cl: String? = null,
         val ci: List<Int>? = null,
         val h: String? = null,
-        val n: List<String>? = null,
-    )
+        var n: List<String>? = null,
+    ) {
+        /** The Latin name, where the app's language has another one for it. */
+        @Transient
+        var latin: String? = null
+    }
 
     @Serializable
     class ClueRun(val t: String, val a: String? = null)
 
     @Serializable
-    class Rival(val name: String, val points: List<List<Float>>, val reach: Float)
+    class Rival(var name: String, val points: List<List<Float>>, val reach: Float)
 
     @Serializable
     class Pin(
@@ -67,53 +72,53 @@ class Atlas(
     @Serializable
     class Structure(
         val id: String,
-        val n: String,
+        var n: String,
         val s: String,
         val left: List<Int>? = null,
         val right: List<Int>? = null,
         val mid: List<Int>? = null,
         val r: Int? = null,
-        val e: String? = null,
-        val f: String? = null,
-        val clue: List<ClueRun>? = null,
+        var e: String? = null,
+        var f: String? = null,
+        var clue: List<ClueRun>? = null,
         val pin: Pin? = null,
     ) {
         val allParts: List<Int> get() = left.orEmpty() + right.orEmpty() + mid.orEmpty()
     }
 
     @Serializable
-    class Section(val id: String, val title: String)
+    class Section(val id: String, var title: String)
 
     @Serializable
-    class Level(val id: String, val label: String, val blurb: String, val tier: String)
+    class Level(val id: String, var label: String, var blurb: String, val tier: String)
 
     @Serializable
     class QuizSet(
         val id: String,
-        val title: String,
-        val blurb: String,
+        var title: String,
+        var blurb: String,
         val section: String,
         val tier: String,
         val exam: Boolean = false,
         val items: List<Int>,
         val region: List<Int>? = null,
-        val near: List<List<String>>? = null,
+        var near: List<List<String>>? = null,
     ) {
         val isFree: Boolean get() = tier == "free"
     }
 
     @Serializable
-    class Affect(val label: String, val local: Boolean, val parts: List<Int>)
+    class Affect(var label: String, val local: Boolean, val parts: List<Int>)
 
     @Serializable
     class Condition(
         val id: String,
-        val n: String,
-        val m: String? = null,
-        val c: String,
-        val t: String,
+        var n: String,
+        var m: String? = null,
+        var c: String,
+        var t: String,
         val a: List<String>,
-        val g: List<String>? = null,
+        var g: List<String>? = null,
     )
 
     @Serializable
@@ -133,7 +138,61 @@ class Atlas(
 
     /** Every name of a part in one line, as a search reads it. */
     @Transient
-    private val folded: List<String> = parts.map { fold((listOf(it.l) + it.n.orEmpty() + listOfNotNull(it.c, it.w)).joinToString(" | ")) }
+    private var folded: List<String> = parts.map(::names)
+
+    /** The telling words of each structure's English name, which a quiz's wrong answers are chosen by: it is equally hard in every language. */
+    @Transient
+    val telling: List<Set<String>> = structures.map { QuizBuilder.words(it.n) }
+
+    private fun names(p: Part) = fold((listOf(p.l) + p.n.orEmpty() + listOfNotNull(p.c, p.w, p.latin)).joinToString(" | "))
+
+    /** Puts everything it says into the words' language. What the words lack stays English. */
+    fun speak(words: Words): Atlas {
+        fun put(s: String) = words.words[s] ?: s
+        fun fit(s: String?, set: (String) -> Unit) = s?.let { set(put(it)) }
+        for (x in systems) {
+            x.label = put(x.label)
+            x.blurb = put(x.blurb)
+        }
+        for (p in parts) {
+            p.latin = words.latin[unsided(p.l)]
+            p.l = put(p.l)
+            p.t = put(p.t)
+            fit(p.c) { p.c = it }
+            fit(p.w) { p.w = it }
+            fit(p.pl) { p.pl = it }
+            fit(p.cl) { p.cl = it }
+            p.n = p.n?.map(::put)
+        }
+        for (x in structures) {
+            x.n = put(x.n)
+            fit(x.e) { x.e = it }
+            fit(x.f) { x.f = it }
+            words.clues[x.id]?.let { clue -> x.clue = clue.mapIndexed { i, t -> if (i % 2 == 0) ClueRun(t) else ClueRun("", t) }.filter { it.t.isNotEmpty() || it.a != null } }
+            for (r in x.pin?.rivals.orEmpty()) r.name = put(r.name)
+        }
+        for (x in sections) x.title = put(x.title)
+        for (x in levels) {
+            x.label = put(x.label)
+            x.blurb = put(x.blurb)
+        }
+        for (x in sets) {
+            x.title = put(x.title)
+            x.blurb = put(x.blurb)
+            x.near = x.near?.map { it.map(::put) }
+        }
+        for (x in affects.values) x.label = put(x.label)
+        for (x in conditions) {
+            x.n = put(x.n)
+            x.c = put(x.c)
+            x.t = put(x.t)
+            fit(x.m) { x.m = it }
+            x.g = x.g?.map(::put)
+        }
+        // A search finds a part by its name in the app's language, in English and in Latin.
+        folded = folded.zip(parts) { english, p -> names(p) + " | " + english }
+        return this
+    }
 
     fun system(id: String): BodySystem? = systems.firstOrNull { it.id == id }
 
@@ -166,10 +225,15 @@ class Atlas(
         private val marks = Regex("\\p{M}+")
         private val json = Json { ignoreUnknownKeys = true }
 
+        private val side = Regex("\\s*\\((left|right|izq\\.|der\\.|esq\\.|dir\\.|gauche|droite|sx|dx|links|rechts)\\)$")
+
+        /** A name without the side it carries in brackets, "(left)" or "(links)". */
+        fun unsided(name: String): String = name.replace(side, "")
+
         fun fold(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFD).replace(marks, "").lowercase()
 
         fun parse(text: String): Atlas = json.decodeFromString(serializer(), text)
 
-        fun load(assets: AssetManager): Atlas = parse(assets.open("atlas.json").use { it.readBytes().decodeToString() })
+        fun load(assets: AssetManager): Atlas = parse(assets.open("atlas.json").use { it.readBytes().decodeToString() }).also { a -> Words.current?.let(a::speak) }
     }
 }

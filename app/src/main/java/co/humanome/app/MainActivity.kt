@@ -26,8 +26,8 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import co.humanome.app.body.BodyStage
+import co.humanome.app.data.tr
 import co.humanome.app.ui.ConsentSheet
 import co.humanome.app.ui.ExploreScreen
 import co.humanome.app.ui.HumanomeTheme
@@ -85,11 +86,11 @@ class MainActivity : ComponentActivity() {
 
 private class Place(val tab: Tab, val label: String, val icon: Int)
 
-private val places = listOf(
-    Place(Tab.Body, "Body", R.drawable.ic_body),
-    Place(Tab.Practice, "Practice", R.drawable.ic_practice),
-    Place(Tab.Library, "Library", R.drawable.ic_library),
-    Place(Tab.You, "You", R.drawable.ic_you),
+private fun places() = listOf(
+    Place(Tab.Body, tr("Body"), R.drawable.ic_body),
+    Place(Tab.Practice, tr("Practice"), R.drawable.ic_practice),
+    Place(Tab.Library, tr("Library"), R.drawable.ic_library),
+    Place(Tab.You, tr("You"), R.drawable.ic_you),
 )
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -100,6 +101,7 @@ private fun Root(app: AppModel) {
         app.stage.ground(ground)
         if (app.quiz == null) app.stage.show(app.explore.controller)
     }
+    val places = remember { places() }
     BoxWithConstraints(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
         val wide = maxWidth >= 720.dp
         val context = LocalContext.current
@@ -116,7 +118,7 @@ private fun Root(app: AppModel) {
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(Modifier.fillMaxHeight(), containerColor = ink.card) {
                         for (p in places) {
-                            NavigationRailItem(app.tab == p.tab, { app.tab = p.tab }, { Sign(p.icon, tint = if (app.tab == p.tab) ink.brand else ink.quiet, size = 23.dp) }, Modifier.testTag("tab-${p.label}"), label = { Text(p.label) })
+                            NavigationRailItem(app.tab == p.tab, { app.tab = p.tab }, { Sign(p.icon, tint = if (app.tab == p.tab) ink.brand else ink.quiet, size = 23.dp) }, Modifier.testTag("tab-${p.tab}"), label = { Text(p.label) })
                         }
                     }
                     Box(Modifier.weight(1f).fillMaxHeight()) { Screen(app, true, 80.dp) }
@@ -128,7 +130,7 @@ private fun Root(app: AppModel) {
                     bottomBar = {
                         NavigationBar(containerColor = ink.card, tonalElevation = 0.dp) {
                             for (p in places) {
-                                NavigationBarItem(app.tab == p.tab, { app.tab = p.tab }, { Sign(p.icon, tint = if (app.tab == p.tab) ink.brand else ink.quiet, size = 23.dp) }, Modifier.testTag("tab-${p.label}"), label = { Text(p.label) })
+                                NavigationBarItem(app.tab == p.tab, { app.tab = p.tab }, { Sign(p.icon, tint = if (app.tab == p.tab) ink.brand else ink.quiet, size = 23.dp) }, Modifier.testTag("tab-${p.tab}"), label = { Text(p.label) })
                             }
                         }
                     },

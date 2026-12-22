@@ -19,9 +19,9 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import co.humanome.app.AppModel
 import co.humanome.app.R
+import co.humanome.app.data.tr
 
 /** A whole screen over the body: opaque to the eye and to a finger. */
 @Composable
@@ -52,7 +53,7 @@ fun Page(modifier: Modifier = Modifier, color: Color = ink.page, content: @Compo
     Box(modifier.fillMaxSize().background(color).pointerInput(Unit) {}) { content() }
 
 @Composable
-fun TopLine(title: String, back: Int = R.drawable.ic_back, label: String = "Back", onBack: (() -> Unit)?) = Row(
+fun TopLine(title: String, back: Int = R.drawable.ic_back, label: String = tr("Back"), onBack: (() -> Unit)?) = Row(
     Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 60.dp).padding(start = if (onBack == null) 20.dp else 6.dp, end = 16.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
@@ -66,7 +67,7 @@ fun Sheet(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
     BackHandler(onBack = onClose)
     Page {
         Column(Modifier.imePadding()) {
-            TopLine(title, R.drawable.ic_close, "Close", onClose)
+            TopLine(title, R.drawable.ic_close, tr("Close"), onClose)
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                 Box(Modifier.widthIn(max = 620.dp).fillMaxWidth()) { content() }
             }
@@ -87,13 +88,13 @@ fun SearchField(text: String, hint: String, modifier: Modifier = Modifier, onCha
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Search), keyboardActions = KeyboardActions(),
         )
     }
-    if (text.isNotEmpty()) IconButton({ onChange("") }) { Sign(R.drawable.ic_close, tint = ink.quiet, size = 18.dp, label = "Clear") }
+    if (text.isNotEmpty()) IconButton({ onChange("") }) { Sign(R.drawable.ic_close, tint = ink.quiet, size = 18.dp, label = tr("Clear")) }
 }
 
 @Composable
 fun NothingFound(query: String) = Column(Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-    Text("Nothing found for “${query.trim()}”", style = type.titleMedium, fontWeight = FontWeight.SemiBold)
-    Text("Check the spelling, or try another name for it.", Modifier.padding(top = 4.dp), color = ink.quiet, style = type.bodyMedium)
+    Text(tr("Nothing found for “{0}”", query.trim()), style = type.titleMedium, fontWeight = FontWeight.SemiBold)
+    Text(tr("Check the spelling, or try another name for it."), Modifier.padding(top = 4.dp), color = ink.quiet, style = type.bodyMedium)
 }
 
 @Composable
@@ -133,4 +134,4 @@ fun Context.open(address: String) {
     }
 }
 
-fun count(n: Int): String = String.format(java.util.Locale.US, "%,d", n)
+fun count(n: Int): String = java.text.NumberFormat.getIntegerInstance().format(n)
