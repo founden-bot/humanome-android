@@ -36,7 +36,15 @@ class ExploreModel(private val atlas: Atlas, val controller: BodyController) {
         private set
     var sheets by mutableStateOf(false)
         private set
+
+    /** Where the store pictures start, set by a test before or after the body has come up. */
     var demoFrame: List<Float>? = null
+        set(value) {
+            field = value
+            if (ready) frameDemo()
+        }
+
+    private fun frameDemo() = demoFrame?.let { controller.frame(Vec(it[0], it[1], it[2]), it[3]) }
 
     private var lit: List<Int> = emptyList()
 
@@ -57,7 +65,7 @@ class ExploreModel(private val atlas: Atlas, val controller: BodyController) {
             style()
             if (!ready) {
                 ready = true
-                demoFrame?.let { controller.frame(Vec(it[0], it[1], it[2]), it[3]) }
+                frameDemo()
             }
             then()
         }

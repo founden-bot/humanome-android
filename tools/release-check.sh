@@ -43,10 +43,13 @@ adb shell cmd uimode night yes > /dev/null; sleep 4; shot dark; tap tab-Practice
 adb shell input keyevent HOME; sleep 2; adb shell am start -n co.humanome.app/.MainActivity > /dev/null; sleep 3; shot back-again
 adb shell cmd uimode night no > /dev/null; sleep 2
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 5; shot turned
-adb shell settings put system user_rotation 0; sleep 2
+adb shell settings put system user_rotation 0; sleep 4; shot upright
+adb shell input keyevent HOME; sleep 2; adb shell am start -n co.humanome.app/.MainActivity > /dev/null; sleep 3; shot upright-back
 # Every window is thrown away as it is left, as when memory runs short.
 adb shell settings put global always_finish_activities 1
 for i in 1 2 3; do adb shell input keyevent HOME; sleep 1; adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n co.humanome.app/.MainActivity > /dev/null; sleep 3; done; shot remade
 adb shell settings put global always_finish_activities 0
+adb shell dumpsys window displays | grep -m4 -iE "mCurrentRotation|DisplayCutout\{" | cut -c1-200
+adb shell am force-stop co.humanome.app; adb shell am start -n co.humanome.app/.MainActivity > /dev/null; sleep 6; shot fresh
 adb logcat -d | grep -E -A12 "FATAL EXCEPTION|Fatal signal" | head -40 > "$OUT/release-crash.txt"
 [ -s "$OUT/release-crash.txt" ] && { echo "release FAILED: it crashed"; head -6 "$OUT/release-crash.txt"; } || echo "release walked without a crash"
