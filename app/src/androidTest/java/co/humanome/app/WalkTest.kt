@@ -195,10 +195,11 @@ class WalkTest {
     /** The pictures the store shows: closer than a student starts, and each with the layers its line is about. */
     @Test
     fun h_store() {
-        val upper = "frame" to "0,1.33,0,0.2"
+        // Head to waist, clear of the search bar: a tablet on its side has less height for it.
+        val upper = "frame" to if (phone.displayWidth > phone.displayHeight) "0,1.39,0,0.277" else "0,1.33,0,0.2"
         open("layers" to "skeleton,cardiovascular,organs", upper)
         shot("store-body")
-        open("layers" to "skeleton,muscular")
+        open("layers" to "skeleton,muscular", upper)
         shot("store-muscles")
         phone.executeShellCommand("cmd uimode night yes")
         Thread.sleep(1500)
