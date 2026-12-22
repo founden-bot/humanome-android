@@ -16,6 +16,8 @@ const edit = await google("POST", "/edits", {});
 const at = `/edits/${edit.id}`;
 let done = false;
 try {
+  // What the Console still lacks refuses every edit: better known before the pictures go up.
+  if (keep) await google("POST", `${at}:validate`);
   // The languages side by side; within one, in order, since Google shows them in the order they came.
   await Promise.all(readdirSync(dir).filter((l) => existsSync(join(dir, l, "phone"))).map(async (language) => {
     for (const [type, kind] of Object.entries(KINDS)) {

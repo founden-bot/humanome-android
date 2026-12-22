@@ -127,7 +127,11 @@ class WalkTest {
         find(By.res("search-field")).text = "heart"
         Thread.sleep(800)
         // The list is still settling after the words typed, so what was found is looked for again at the press.
-        for (go in 1..5) if (runCatching { phone.wait(Until.findObject(By.res("set-heart")), 5000).click() }.isSuccess) break
+        // A press that landed while the list still moved opened nothing: the level showing is what ends this.
+        for (go in 1..5) {
+            runCatching { phone.wait(Until.findObject(By.res("set-heart")), 5000).click() }
+            if (phone.wait(Until.hasObject(By.res("level-find")), 4000)) break
+        }
         tap("level-find")
         find(By.res("show-me"), 25)
         Thread.sleep(2500)
