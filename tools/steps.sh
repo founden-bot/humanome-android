@@ -1,7 +1,7 @@
 #!/bin/bash
 # What each lane does with a commit. $1 is the folder whose files are sent back.
 OUT=$1
-SDK=${ANDROID_HOME:-/usr/local/lib/android/sdk}
+SDK=${ANDROID_HOME:-/usr/local/lib/android/sdk}; export ANDROID_HOME=$SDK
 # One folder for the virtual device, named to both tools: avdmanager and the emulator otherwise look in different ones.
 export ANDROID_AVD_HOME="$HOME/avd"; mkdir -p "$ANDROID_AVD_HOME"
 export PATH="$SDK/platform-tools:$SDK/emulator:$SDK/cmdline-tools/latest/bin:$PATH"
@@ -72,6 +72,8 @@ walk() {
     sh /tmp/send.sh part
   done
   adb logcat -d | grep -E "AndroidRuntime|Body  |FATAL|co.humanome.app.*(E|F) " | tail -80 > "$OUT/logcat.txt"
+  sh /tmp/send.sh part
+  bash tools/release-check.sh "$OUT"
 }
 
 case "$LANE" in

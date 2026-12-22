@@ -37,7 +37,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -151,6 +154,7 @@ private fun AnswerView(app: AppModel, a: Tutor.Answer) {
 private val reasons = listOf("wrong" to "It is wrong", "harmful" to "It could harm someone", "offensive" to "It is offensive", "other" to "Something else")
 
 /** Telling the people behind Humanome about an answer, without leaving the app. */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun ReportDialog(app: AppModel, a: Tutor.Answer, close: () -> Unit) {
     var reason by remember { mutableStateOf("wrong") }
@@ -160,7 +164,7 @@ private fun ReportDialog(app: AppModel, a: Tutor.Answer, close: () -> Unit) {
     var failed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Dialog(close) {
-        Card(padding = 22.dp) {
+        Card(Modifier.semantics { testTagsAsResourceId = true }, padding = 22.dp) {
             Text(if (done) "Thank you" else "Report this answer", style = type.titleLarge, fontWeight = FontWeight.SemiBold)
             if (done) {
                 Text("It is with the people who look after the tutor.", Modifier.padding(top = 6.dp, bottom = 18.dp), color = ink.quiet, style = type.bodyMedium)

@@ -1,0 +1,39 @@
+#!/bin/bash
+# Opens the shrunk release build, the one people get, and goes through its main screens: what the shrinker breaks shows
+# only here. $1 is the folder whose files are sent back. Signed with the machine's own debug key, for this check alone.
+OUT=$1; mkdir -p "$OUT/release-shots"
+gradle -q :app:assembleRelease > "$OUT/release-apk.log" 2>&1 || { echo "release apk FAILED"; tail -20 "$OUT/release-apk.log"; exit 1; }
+SIGN=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+cp app/build/outputs/apk/release/app-release-unsigned.apk /tmp/release.apk
+"$SIGN" sign --ks ~/.android/debug.keystore --ks-pass pass:android /tmp/release.apk || { echo "signing FAILED"; exit 1; }
+adb uninstall co.humanome.app > /dev/null 2>&1; adb install /tmp/release.apk > /dev/null || { echo "install FAILED"; exit 1; }
+adb logcat -c
+adb shell am start -W -n co.humanome.app/.MainActivity | grep -E "Status|TotalTime"
+shot() { adb exec-out screencap -p > "$OUT/release-shots/$1.png"; }
+# Where the thing with this id or text is, tapped in its middle.
+tap() {
+  for i in 1 2 3 4 5 6 7 8; do
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb exec-out cat /sdcard/ui.xml > /tmp/ui.xml
+    at=$(python3 - "$1" <<'P'
+import re,sys
+for n in re.findall(r"<node [^>]+>", open("/tmp/ui.xml", encoding="utf-8", errors="replace").read()):
+    a = dict(re.findall(r'([a-z-]+)="([^"]*)"', n))
+    if sys.argv[1] in (a.get("resource-id"), a.get("text")):
+        x0, y0, x1, y1 = map(int, re.findall(r"\d+", a["bounds"])); print((x0 + x1) // 2, (y0 + y1) // 2); break
+P
+)
+    [ -n "$at" ] && { adb shell input tap $at; sleep 2; return 0; }
+    sleep 2
+  done
+  echo "release: no $1"; shot "missing-$1"; return 1
+}
+sleep 8; shot body
+tap search && adb shell input text femur && sleep 2 && shot search
+tap "Femur (left)" && sleep 3 && shot femur
+adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
+adb shell am start -n co.humanome.app/.MainActivity > /dev/null; sleep 2
+tap tab-Practice && tap start-first && sleep 3 && tap option-0 && shot quiz
+tap close-quiz; sleep 1
+tap tab-You && tap see-pro && sleep 3 && shot pro
+adb logcat -d | grep -E "FATAL|AndroidRuntime" | head -20 > "$OUT/release-crash.txt"
+[ -s "$OUT/release-crash.txt" ] && { echo "release FAILED: it crashed"; head -6 "$OUT/release-crash.txt"; } || echo "release walked without a crash"

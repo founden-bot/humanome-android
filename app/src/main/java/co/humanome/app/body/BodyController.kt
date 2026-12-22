@@ -34,6 +34,15 @@ class BodyController(private val stage: BodyStage, library: BodyLibrary, partCou
     var still = false
 
     var cover = Cover()
+        set(new) {
+            val old = field
+            if (new == old) return
+            field = new
+            // What is framed is framed again once the space around it is known or changes shape. A card that opens below
+            // only moves the body up (see `shift`), so the body keeps its size under a student's finger.
+            if (new.top != old.top || new.left != old.left || new.right != old.right || old.bottom == 0) framed?.let { goal = it().near(current) }
+            wake()
+        }
         set(value) {
             if (field == value) return
             field = value

@@ -230,10 +230,10 @@ void main() {
   vec3 base = linear(vLook.rgb);
   float a = uRough * uRough;
   float k = (uRough + 1.0) * (uRough + 1.0) / 8.0;
-  vec3 sum = base * around(n) * 1.05;
+  vec3 sum = base * around(n) * 1.45;
   vec3 r = reflect(-v, n);
   float rim = 0.04 + 0.96 * pow(1.0 - nv, 5.0) * (1.0 - uRough);
-  sum += rim * mix(studio(r), around(r), uRough) * 1.05;
+  sum += rim * mix(studio(r), around(r), uRough) * 0.3;
   for (int i = 0; i < 5; i++) {
     float nl = dot(n, LAMP[i]);
     if (nl <= 0.0) continue;
@@ -243,7 +243,7 @@ void main() {
     float spread = a * a / (d * d);
     float shade = 1.0 / ((nl * (1.0 - k) + k) * (nv * (1.0 - k) + k));
     float f = 0.04 + 0.96 * pow(1.0 - max(dot(h, v), 0.0), 5.0);
-    sum += GLOW[i] * nl * (base + spread * shade * f * 0.25);
+    sum += GLOW[i] * nl * (base + min(spread * shade, 6.0) * f * 0.09);
   }
   color = vec4(shown(sum + base * vLook.a), 1.0);
 }

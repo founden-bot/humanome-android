@@ -83,7 +83,7 @@ class WalkTest {
         open()
         tap("layers")
         shot("layers")
-        tap("layer-Muscular")
+        tap("layer-Muscles")
         phone.pressBack()
         Thread.sleep(2500)
         shot("muscles")

@@ -58,7 +58,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -251,17 +254,19 @@ fun PartCard(app: AppModel, index: Int, full: Boolean) {
             if (part.ci != null && part.cl != null) relation(part.cl, part.ci.take(if (full) 24 else 4))
             if (part.u != null && part.h != null) TextLink("Text from Wikipedia, CC BY-SA 4.0", color = ink.quiet) { context.open(Site.HOME + part.h) }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip(if (explore.focused) "Whole body" else "Focus", if (explore.focused) R.drawable.ic_body else R.drawable.ic_focus) { explore.toggleFocus() }
-            Chip("Hide", R.drawable.ic_eye_off) { explore.hidePart() }
-            app.atlas.quizzes(index, 1).firstOrNull()?.let { quiz -> Chip("Quiz", R.drawable.ic_practice) { app.practise(quiz, QuizLevel.Name) } }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.weight(1f, fill = false).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Chip(if (explore.focused) "Whole body" else "Focus", if (explore.focused) R.drawable.ic_body else R.drawable.ic_focus) { explore.toggleFocus() }
+                Chip("Hide", R.drawable.ic_eye_off) { explore.hidePart() }
+                app.atlas.quizzes(index, 1).firstOrNull()?.let { quiz -> Chip("Quiz", R.drawable.ic_practice) { app.practise(quiz, QuizLevel.Name) } }
+            }
             if (!full) Chip(null, if (more) R.drawable.ic_down else R.drawable.ic_up, label = if (more) "Less" else "More") { more = !more }
         }
     }
 }
 
 /** Which systems are drawn. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 private fun LayersSheet(app: AppModel, close: () -> Unit) {
     val explore = app.explore
@@ -272,7 +277,7 @@ private fun LayersSheet(app: AppModel, close: () -> Unit) {
         Switch(on, change, colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = ink.fill, uncheckedTrackColor = ink.line, uncheckedBorderColor = ink.line, uncheckedThumbColor = ink.quiet))
     }
     ModalBottomSheet(close, containerColor = ink.page) {
-        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
+        Column(Modifier.semantics { testTagsAsResourceId = true }.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
             Group(null) {
                 app.atlas.systems.forEachIndexed { n, s ->
                     if (n > 0) Line()
