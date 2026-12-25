@@ -1,5 +1,5 @@
 /**
- * The Play Developer API for co.humanome.app. The key is HUMANOME_PLAY_KEY in apps/app/.env, the server's own: a service
+ * The Play Developer API for co.humanome.app, or for the app PLAY_APP names (co.humanome.pose). The key is HUMANOME_PLAY_KEY in apps/app/.env, the server's own: a service
  * account of this app alone.
  */
 import { createSign } from "node:crypto";
@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { APP } from "../../ios/tools/site-modules.mjs";
 
-export const NAME = "co.humanome.app";
+export const NAME = process.env.PLAY_APP ?? "co.humanome.app";
 const BASE = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${NAME}`;
 
 const raw = readFileSync(join(APP, ".env"), "utf8").match(/^HUMANOME_PLAY_KEY="?([^"\n]+)/m)?.[1];
